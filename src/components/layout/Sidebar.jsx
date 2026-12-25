@@ -5,12 +5,13 @@ import { useAuth } from '@/context/AuthContext'
 import { useTheme } from '@/context/ThemeContext'
 import { useBalance } from '@/hooks/useBalance'
 import { APP_NAME } from '@/lib/brand'
+import Ranura from '@/tematicas/Ranura'
 import { daysRemaining, getDaysColor, formatUSD } from '@/utils'
 import {
   LogoSV, IconHome, IconBox, IconUsers, IconShoppingCart,
   IconHeadphones, IconSettings, IconLogOut, IconSun, IconMoon,
   IconX, IconTrendingUp, IconDatabase, IconChevronLeft, IconWallet,
-  IconStore, IconLayers, IconMonitor, IconBook, IconBell, IconDollar, IconClock, IconSend, IconChat
+  IconStore, IconLayers, IconMonitor, IconBook, IconBell, IconDollar, IconClock, IconSend, IconChat, IconPalette
 } from '@/assets/icons'
 
 export const ADMIN_NAV = [
@@ -19,6 +20,7 @@ export const ADMIN_NAV = [
   { to: '/admin/cobros', label: 'Cobros', icon: IconDollar },
   { to: '/admin/actividad', label: 'Actividad', icon: IconLayers },
   { to: '/admin/plataformas', label: 'Plataformas', icon: IconMonitor },
+  { to: '/admin/tematicas', label: 'Temáticas', icon: IconPalette },
   { to: '/admin/configuracion', label: 'Configuración', icon: IconSettings },
 ]
 
@@ -54,9 +56,12 @@ export function BrandMark({ compact = false }) {
   if (name) {
     return (
       <div className="flex items-center gap-3 min-w-0">
-        {provider.logo_url
-          ? <img src={provider.logo_url} alt="" className="w-9 h-9 rounded-xl object-cover flex-shrink-0 border border-[var(--surface-border)]" />
-          : <span className={`${KEY_TILE} font-display font-bold`}>{name[0]}</span>}
+        <span className="tm-logo">
+          {provider.logo_url
+            ? <img src={provider.logo_url} alt="" className="w-9 h-9 rounded-xl object-cover flex-shrink-0 border border-[var(--surface-border)]" />
+            : <span className={`${KEY_TILE} font-display font-bold`}>{name[0]}</span>}
+          <Ranura zona="logo" />
+        </span>
         <div className="min-w-0 leading-tight sb-hide">
           <p className="font-display font-semibold text-[1.02rem] tracking-tight text-[var(--ink)] truncate">{name}</p>
           {!compact && <p className="text-[11px] text-[var(--ink-faint)]">con {APP_NAME.first}{APP_NAME.second}</p>}
@@ -66,7 +71,7 @@ export function BrandMark({ compact = false }) {
   }
   return (
     <div className="flex items-center gap-2.5">
-      <span className={KEY_TILE}><LogoSV size={20} /></span>
+      <span className="tm-logo"><span className={KEY_TILE}><LogoSV size={20} /></span><Ranura zona="logo" /></span>
       <span className="font-display font-semibold text-[1.2rem] tracking-tight text-[var(--ink)] sb-hide">
         {APP_NAME.first}<span className="grad">{APP_NAME.second}</span>
       </span>
@@ -190,6 +195,7 @@ export default function Sidebar({ open, onClose, badges = {}, collapsed = false,
       <NotificationCenter open={notifOpen} onClose={() => setNotifOpen(false)} onChange={onCountsChange} />
 
       <div className={`pb-4 pt-3 border-t border-[var(--surface-border)] ${collapsed ? 'lg:px-4 px-4' : 'px-4'}`}>
+        <div className="sb-hide"><Ranura zona="lateral" /></div>
         {isDistribuidor && <DistributorBalance />}
         <div className="sb-hide"><ThemeSwitch /></div>
         <div className="sb-only-collapsed"><ThemeIconButton /></div>

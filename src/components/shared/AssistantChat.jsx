@@ -181,8 +181,10 @@ export default function AssistantChat({ ctx, storageKey = null, onAdd = null, pr
   const [text, setText] = useState('')
   const [typing, setTyping] = useState(false)
   const endRef = useRef(null)
+  const listRef = useRef(null)
 
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [msgs, typing])
+  // Baja hasta el último mensaje moviendo solo la lista (scrollIntoView movía también la página)
+  useEffect(() => { const el = listRef.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }) }, [msgs, typing])
   useEffect(() => { if (storageKey) { try { sessionStorage.setItem(storageKey, JSON.stringify(msgs.slice(-40))) } catch {} } }, [msgs, storageKey])
 
   function ask(q) {
@@ -207,7 +209,7 @@ export default function AssistantChat({ ctx, storageKey = null, onAdd = null, pr
         <span className="hidden sm:inline">Asistente automático: <b className="font-semibold">no usa inteligencia artificial</b>. Responde solo con la información de esta tienda (productos, precios, stock y guías). Si algo no está aquí, te lo dice.</span>
       </div>
 
-      <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1 space-y-4" aria-live="polite">
+      <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain pr-1 -mr-1 space-y-4" aria-live="polite">
         {msgs.map((m, i) => m.from === 'me' ? (
           <div key={i} className="flex justify-end animate-fade-in">
             <p className="max-w-[85%] rounded-2xl rounded-br-md px-3.5 py-2 text-[13.5px] bg-[var(--accent)] text-[var(--accent-ink)] whitespace-pre-wrap break-words">{m.text}</p>
@@ -231,7 +233,7 @@ export default function AssistantChat({ ctx, storageKey = null, onAdd = null, pr
 
       <form onSubmit={e => { e.preventDefault(); ask(text) }} className="mt-3 flex items-end gap-2">
         <button type="button" onClick={() => { setMsgs(initial()) }} className="btn-ghost p-2.5" title="Nueva conversación" aria-label="Nueva conversación"><IconRefreshCw size={16} /></button>
-        <input className="input flex-1" placeholder={`Pregúntale a ${name}: "precio de Netflix", "tengo 20 soles"…`} value={text} onChange={e => setText(e.target.value)} maxLength={200} aria-label="Escribe tu pregunta" />
+        <input className="input flex-1 min-w-0 max-sm:!text-[16px]" placeholder={`Pregúntale a ${name}…`} value={text} onChange={e => setText(e.target.value)} maxLength={200} aria-label="Escribe tu pregunta" />
         <button type="submit" disabled={!text.trim() || typing} className="btn-primary btn-icon" aria-label="Enviar"><IconSend size={16} /></button>
       </form>
     </div>

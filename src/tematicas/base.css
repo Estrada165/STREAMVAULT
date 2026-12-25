@@ -1,0 +1,130 @@
+/* ═══════════════════════════════════════════════════════════════
+   Temáticas festivas · ganchos comunes (adaptado de Borahae Perú)
+   ═══════════════════════════════════════════════════════════════
+   Todo vive bajo html[data-tematica]: sin temática, nada de esto aplica.
+   Variables que pone store.js → pintar():
+     --tm-1, --tm-2, --tm-3   colores de la fiesta en RGB ("214 58 74")
+     --tm-titulo              ícono junto al título de cada pantalla
+     --tm-adorno              adornito para lo activo (menú, pestañas, botón principal)
+   Reglas: nunca tapar textos ni botones; lo que cuelga de la barra ≤ 12 px; se ve bien
+   en claro y en oscuro; respeta "menos movimiento".
+*/
+
+/* 0 · El fondo animado va detrás del contenido: el área principal deja ver el lienzo */
+html[data-tematica] .main-content { background: transparent; }
+.tm-fondo { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+
+/* 1 · Título de cada pantalla: un ícono chiquito al final */
+html[data-tematica] [data-tour="page-header"] h1::after {
+  content: ''; display: inline-block; width: .62em; height: .62em; margin-left: .3em;
+  vertical-align: .02em; background: var(--tm-titulo) center / contain no-repeat;
+  transform-origin: 50% 10%; animation: tm-asomar .5s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes tm-asomar { from { opacity: 0; transform: translateY(-4px) rotate(-12deg) scale(.7) } }
+
+/* 2 · Lo activo: menú lateral y pestañas llevan un adornito en la esquina */
+html[data-tematica] .nav-item.active { position: relative; }
+html[data-tematica] .nav-item.active::after {
+  content: ''; position: absolute; top: 3px; right: 4px; width: 11px; height: 11px; pointer-events: none;
+  background: var(--tm-adorno) center / contain no-repeat; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .18));
+}
+html[data-tematica] [role="tab"][aria-selected="true"] { position: relative; }
+html[data-tematica] [role="tab"][aria-selected="true"]::after {
+  content: ''; position: absolute; top: 1px; right: 2px; width: 11px; height: 11px; pointer-events: none;
+  background: var(--tm-adorno) center / contain no-repeat;
+}
+
+/* 3 · Tarjetas: una línea finita con los colores de la fiesta en el borde de arriba
+   (no toca tarjetas con fondo puesto a mano) */
+html[data-tematica] .card:not([style*="background"]) {
+  background-image: linear-gradient(90deg, transparent 6%, rgb(var(--tm-1) / .75) 28%, rgb(var(--tm-3) / .8) 50%, rgb(var(--tm-2) / .75) 72%, transparent 94%);
+  background-size: 100% 2px; background-repeat: no-repeat; background-position: top;
+}
+
+/* 4 · Botón principal: el adornito DENTRO del botón, al final del texto (nunca se corta).
+   No en botones de solo ícono ni en los chicos. */
+html[data-tematica] .btn-primary:not(.btn-icon):not(.btn-sm):not([aria-label]):not(:empty)::after {
+  content: ''; display: inline-block; flex-shrink: 0; width: 13px; height: 13px; margin-left: 2px; pointer-events: none;
+  background: var(--tm-adorno) center / contain no-repeat; filter: drop-shadow(0 0 1px rgb(255 255 255 / .5));
+}
+
+/* 5 · Banderín bajo la barra (celular) o colgando del borde de arriba (escritorio) */
+.tm-banderin { position: absolute; left: 0; right: 0; top: 100%; margin-top: -3px; height: 16px; pointer-events: none; z-index: 2; }
+.tm-colgador { position: relative; height: 0; display: none; }
+.tm-colgador .tm-banderin { top: 0; margin-top: 0; }
+@media (min-width: 1024px) { html[data-tematica] .tm-colgador { display: block; } }
+.tm-mece { transform-box: fill-box; transform-origin: 50% 0; animation: tm-mece var(--dur, 3.4s) ease-in-out var(--retraso, 0s) infinite; }
+@keyframes tm-mece { 0%, 100% { transform: rotate(-6deg) } 50% { transform: rotate(6deg) } }
+.tm-quieto .tm-mece { animation: none; }
+.tm-banderin-piezas { transition: opacity .35s ease, transform .35s ease; }
+.tm-banderin.recogido .tm-banderin-piezas { opacity: 0; transform: translateY(-6px); }
+html:not(.dark)[data-tematica] .tm-banderin-piezas { filter: drop-shadow(0 1px 1.2px rgb(20 24 34 / .25)); }
+.tm-pista {
+  pointer-events: auto; position: absolute; top: 24px; display: flex; align-items: center; gap: .5rem;
+  height: 2rem; padding: 0 .8rem; border-radius: 999px; white-space: nowrap; font-size: 12px; font-weight: 600;
+  background: var(--surface-raised); color: var(--ink); border: 1px solid var(--surface-border);
+  box-shadow: 0 10px 28px var(--shadow); animation: tm-pista .35s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes tm-pista { from { opacity: 0; transform: translateY(-6px) scale(.92) } }
+
+/* 6 · Accesorio sobre el logo: arriba (gorrito, sombrero) o en la esquina (escarapela, rosa) */
+.tm-logo { position: relative; display: inline-flex; flex-shrink: 0; }
+.tm-acc { display: block; position: absolute; pointer-events: none; z-index: 2; }
+.tm-acc svg { width: 100%; height: 100%; display: block; }
+.tm-acc-logo { left: 50%; top: -13px; width: 26px; height: 22px; transform: translateX(-30%) rotate(-8deg); filter: drop-shadow(0 1px 1px rgb(0 0 0 / .22)); }
+.tm-acc-esquina { right: -7px; top: -7px; width: 18px; height: 18px; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .25)); }
+
+/* 7 · Tarjetita del menú lateral (se oculta en pantallas bajitas para que el menú entre sin bajar) */
+.tm-lateral {
+  display: flex; align-items: center; gap: .7rem; padding: .6rem .75rem .6rem .6rem; margin-bottom: .75rem;
+  border-radius: 1rem; border: 1px solid var(--surface-border);
+  background: linear-gradient(135deg, rgb(var(--tm-1) / .1), rgb(var(--tm-2) / .08));
+}
+.tm-lateral-ilus { display: block; width: 2.1rem; height: 2.1rem; flex-shrink: 0; }
+.tm-lateral-ilus svg { width: 100%; height: 100%; display: block; }
+@media (max-height: 760px) and (min-width: 1024px) { .tm-lateral { display: none; } }
+
+/* 8 · Saludo de temporada: gota que cae y se abre al centro */
+.tm-saludo { position: fixed; inset: 0; z-index: 150; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+.tm-saludo-velo { position: absolute; inset: 0; background: rgb(10 10 12 / .38); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: tm-fundido .35s ease both; }
+.dark .tm-saludo-velo { background: rgb(0 0 0 / .55); }
+@keyframes tm-fundido { from { opacity: 0 } }
+.tm-gota {
+  position: relative; width: 3rem; height: 3rem; border-radius: 50%; box-shadow: 0 10px 30px rgb(0 0 0 / .25);
+  background: radial-gradient(circle at 35% 30%, rgb(255 255 255 / .7), rgb(var(--tm-1)) 45%, rgb(var(--tm-2)));
+  animation: tm-gota .52s cubic-bezier(.5, 0, .75, 0) both;
+}
+@keyframes tm-gota { 0% { transform: translateY(-55vh) scale(.5); border-radius: 50% 50% 50% 50% / 60% 60% 40% 40% } 80% { transform: translateY(0) scale(.5) } 100% { transform: translateY(0) scale(1.15) } }
+.tm-saludo-card {
+  position: relative; width: 100%; max-width: 360px; overflow: hidden; border-radius: 1.6rem;
+  background: var(--surface-raised); border: 1px solid var(--surface-border); box-shadow: 0 24px 60px rgb(0 0 0 / .3);
+  animation: tm-abrir .5s cubic-bezier(.22, 1, .36, 1);
+}
+@keyframes tm-abrir { from { clip-path: circle(6% at 50% 50%); transform: scale(.96) } to { clip-path: circle(75% at 50% 50%); transform: none } }
+.tm-saludo-portada { position: relative; height: 96px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, rgb(var(--tm-1)), rgb(var(--tm-2))); }
+.tm-saludo-adorno { position: absolute; background: var(--tm-adorno) center / contain no-repeat; filter: brightness(1.5) saturate(.6); }
+.tm-saludo-ilus {
+  position: relative; width: 68px; height: 68px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface-raised); box-shadow: 0 8px 22px rgb(0 0 0 / .22); animation: tm-rebote .6s cubic-bezier(.3, 1.6, .5, 1) .1s both;
+}
+.tm-saludo-ilus img { width: 44px; height: 44px; }
+@keyframes tm-rebote { from { transform: scale(.6) rotate(-10deg) } }
+.tm-saludo-x {
+  position: absolute; top: .6rem; right: .6rem; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center;
+  color: #fff; background: rgb(0 0 0 / .22); backdrop-filter: blur(4px);
+}
+.tm-saludo-x:hover { background: rgb(0 0 0 / .32); }
+
+/* 9 · Confeti liviano */
+.tm-confeti { position: fixed; left: 50%; top: 55%; z-index: 200; pointer-events: none; }
+.tm-confeti i { position: absolute; width: 7px; height: 11px; border-radius: 2px; animation: tm-confeti 1.3s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes tm-confeti {
+  0% { transform: translate(0, 0) rotate(0); opacity: 1 }
+  70% { opacity: 1 }
+  100% { transform: translate(var(--x), calc(var(--y) + 260px)) rotate(var(--r)); opacity: 0 }
+}
+
+/* Menos movimiento */
+@media (prefers-reduced-motion: reduce) {
+  html[data-tematica] [data-tour="page-header"] h1::after, .tm-mece, .tm-gota, .tm-saludo-card, .tm-saludo-ilus { animation: none; }
+}

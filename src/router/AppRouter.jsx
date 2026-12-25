@@ -13,6 +13,7 @@ const pages = {
   adminProveedores: () => import('@/pages/admin/Proveedores'),
   adminPlataformas: () => import('@/pages/admin/Plataformas'),
   adminConfiguracion: () => import('@/pages/admin/Configuracion'),
+  adminTematicas: () => import('@/pages/admin/Tematicas'),
   adminCobros: () => import('@/pages/admin/Cobros'),
   adminActividad: () => import('@/pages/admin/Actividad'),
   provPendientes: () => import('@/pages/proveedor/Pendientes'),
@@ -42,7 +43,7 @@ const NuevaContrasena = lazy(() => authPages().then(m => ({ default: m.NuevaCont
 
 // Precarga en segundo plano las pantallas del rol, para que el menú abra al instante
 const ROLE_PAGES = {
-  admin: ['adminDashboard', 'adminProveedores', 'adminCobros', 'adminActividad', 'adminPlataformas', 'adminConfiguracion'],
+  admin: ['adminDashboard', 'adminProveedores', 'adminCobros', 'adminActividad', 'adminPlataformas', 'adminTematicas', 'adminConfiguracion'],
   proveedor: ['provDashboard', 'provPendientes', 'provVentas', 'provProductos', 'provStock', 'provDistribuidores', 'provAvisos', 'provSoporte', 'provConfiguracion', 'provTutoriales'],
   distribuidor: ['tienda', 'distDashboard', 'distSaldo', 'distAsistente', 'carrito', 'distSoporte', 'distPerfil', 'distTutoriales'],
 }
@@ -133,6 +134,7 @@ export default function AppRouter() {
           <Route path="/admin/cobros" element={<L.adminCobros />} />
           <Route path="/admin/actividad" element={<L.adminActividad />} />
           <Route path="/admin/plataformas" element={<L.adminPlataformas />} />
+          <Route path="/admin/tematicas" element={<L.adminTematicas />} />
           <Route path="/admin/configuracion" element={<L.adminConfiguracion />} />
         </Route>
 

@@ -5,6 +5,8 @@ import ErrorBoundary from '@/components/ErrorBoundary'
 import { AnnouncementPopup } from '@/components/shared/Announcements'
 import AssistantLauncher from '@/components/shared/AssistantLauncher'
 import { TourHost, RouteTours } from '@/components/shared/Tour'
+import TematicaRuta from '@/tematicas/TematicaRuta'
+import Ranura from '@/tematicas/Ranura'
 import { PageLoader } from '@/components/ui'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
@@ -76,6 +78,8 @@ export default function PageWrapper({ children }) {
       {isDistribuidor && <AssistantLauncher />}
       <TourHost />
       <RouteTours user={profile} />
+      <TematicaRuta />
+      <Ranura zona="fondo" />
 
       <main className="main-content">
         {/* Barra superior en móvil y tablet */}
@@ -95,7 +99,9 @@ export default function PageWrapper({ children }) {
               {ticketCount > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-[20px] h-5 px-1 rounded-full bg-[var(--b)] text-white text-[11px] font-mono grid place-items-center">{ticketCount}</span>}
             </Link>
           ) : <span className="w-[2.625rem]" />}
+          <Ranura zona="barra" />
         </header>
+        <div className="tm-colgador"><Ranura zona="barra" /></div>
 
         <div key={location.pathname} className="px-4 py-6 sm:px-6 md:px-8 md:py-8 max-w-[1320px] mx-auto animate-fade-in">
           <ErrorBoundary resetKey={location.pathname}>

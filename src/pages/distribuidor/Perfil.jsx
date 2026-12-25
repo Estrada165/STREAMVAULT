@@ -1,3 +1,4 @@
+import TarjetaTematica from '@/tematicas/TarjetaTematica'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
@@ -280,6 +281,7 @@ export default function DistPerfil() {
           </div>
         </div>
         <PanelColors />
+        <TarjetaTematica />
         </div>
       </div>
     </div>

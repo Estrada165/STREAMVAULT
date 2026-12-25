@@ -50,9 +50,25 @@ export default function AssistantLauncher() {
     return () => { window.removeEventListener('keydown', onKey); document.body.style.overflow = prev }
   }, [open])
 
+  // En celular, con el teclado abierto la ventana se ajusta al área visible (si no, el teclado tapa la caja de texto)
+  const [kb, setKb] = useState(null)
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!open || !vv) { setKb(null); return }
+    const medir = () => {
+      const movil = window.matchMedia('(max-width: 639px)').matches
+      const abierto = movil && vv.height < window.innerHeight * 0.8
+      setKb(abierto ? { top: Math.round(vv.offsetTop), height: Math.round(vv.height) } : null)
+    }
+    medir()
+    vv.addEventListener('resize', medir); vv.addEventListener('scroll', medir)
+    return () => { vv.removeEventListener('resize', medir); vv.removeEventListener('scroll', medir) }
+  }, [open])
+
   if (config.enabled === false || location.pathname === '/asistente') return null
 
-  // No tapar el carrito: en la tienda (con productos) y en el carrito (móvil) sube un poco
+  // No tapar el carrito: en la tienda (con productos) y en el carrito (móvil) el botón sube un poco.
+  // La ventana del chat, en cambio, siempre se abre pegada abajo (tapa el botón, que se oculta).
   const lifted = (location.pathname === '/tienda' && count > 0) || location.pathname === '/carrito'
   const bottom = lifted
     ? (location.pathname === '/carrito' ? 'bottom-[6.25rem] lg:bottom-6' : 'bottom-[6.25rem]')
@@ -74,13 +90,13 @@ export default function AssistantLauncher() {
       {open && (
         <section
           role="dialog" aria-label={`Asistente ${name}`}
-          className={`fixed z-[75] flex flex-col bg-[var(--surface-raised)] border border-[var(--surface-border)] shadow-[0_30px_80px_rgba(0,0,0,.35)]
-            inset-x-0 bottom-0 h-[88dvh] rounded-t-[1.4rem] animate-[sheetUp_.32s_var(--ease)]
-            sm:inset-x-auto sm:right-6 sm:h-[min(640px,calc(100dvh-8.5rem))] sm:w-[400px] sm:rounded-[1.4rem] sm:animate-pop sm:origin-bottom-right
-            ${lifted ? 'sm:bottom-[10.5rem]' : 'sm:bottom-[6.25rem]'}`}
-          style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+          className="assistant-panel fixed z-[75] flex flex-col bg-[var(--surface-raised)] border border-[var(--surface-border)] shadow-[0_30px_80px_rgba(0,0,0,.35)]
+            inset-x-0 bottom-0 rounded-t-[1.4rem] animate-[sheetUp_.32s_var(--ease)]
+            sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[400px] sm:rounded-[1.4rem] sm:animate-pop sm:origin-bottom-right"
+          style={kb ? { top: kb.top, height: kb.height, bottom: 'auto', borderRadius: 0 } : undefined}
         >
-          <header className="flex items-center gap-3 px-4 pt-4 pb-3 border-b border-[var(--surface-border)]">
+          <span aria-hidden className="sm:hidden mx-auto mt-2 -mb-1 w-10 h-1 rounded-full bg-[var(--surface-border-strong)]" />
+          <header className="flex items-center gap-3 px-4 pt-3 sm:pt-4 pb-3 border-b border-[var(--surface-border)]">
             <span className="w-9 h-9 rounded-xl grid place-items-center bg-[var(--a-soft)] border border-[var(--a-line)] text-[var(--a)]"><AssistantIcon size={18} /></span>
             <div className="flex-1 min-w-0">
               <p className="font-display font-semibold text-[var(--ink)] leading-tight truncate">{name}</p>
@@ -88,7 +104,7 @@ export default function AssistantLauncher() {
             </div>
             <button onClick={() => setOpen(false)} className="btn-ghost p-2" aria-label="Cerrar asistente"><IconX size={18} /></button>
           </header>
-          <div className="flex-1 min-h-0 p-3 sm:p-4">
+          <div className="flex-1 min-h-0 p-3 sm:p-4" style={{ paddingBottom: kb ? undefined : 'max(.75rem, env(safe-area-inset-bottom))' }}>
             {!data ? <div className="h-full grid place-items-center"><Spinner size={22} /></div> : (
               <AssistantChat ctx={{ ...data, provider, balance, config }} storageKey={`sv-bot-${profile?.id}`} onAdd={onAdd} />
             )}
@@ -97,7 +113,7 @@ export default function AssistantLauncher() {
       )}
 
       {/* Botón flotante */}
-      <div className={`fixed right-4 sm:right-6 z-[76] ${bottom} transition-[bottom] duration-300 ${open ? 'max-sm:hidden' : ''}`}>
+      <div className={`fixed right-4 sm:right-6 z-[76] ${bottom} transition-[bottom] duration-300 ${open ? 'hidden' : ''}`} style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
         {hint && !open && (
           <button onClick={toggle} className="absolute bottom-full right-0 mb-3 whitespace-nowrap rounded-2xl rounded-br-md px-3.5 py-2 text-[12.5px] font-semibold bg-[var(--surface-raised)] text-[var(--ink)] border border-[var(--surface-border)] shadow-[0_10px_28px_var(--shadow)] animate-slide-up">
             ¿Dudas con precios o recargas? <span className="text-[var(--a)]">Pregúntale a {name}</span>
