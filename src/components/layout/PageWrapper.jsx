@@ -80,6 +80,7 @@ export default function PageWrapper({ children }) {
       <RouteTours user={profile} />
       <TematicaRuta />
       <Ranura zona="fondo" />
+      <Ranura zona="escena" />
 
       <main className="main-content">
         {/* Barra superior en móvil y tablet */}

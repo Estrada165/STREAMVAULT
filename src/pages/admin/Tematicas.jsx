@@ -6,7 +6,8 @@ import { IconCalendar, IconEdit, IconRefreshCw, IconEye, IconCheck, IconX, IconC
 import { TEMATICAS, proximaVentana, ventanaDe, hoyLima, fechasPropias, aprobada } from '@/tematicas/calendario'
 import { useTematica, tematica, deLaDireccion, setPrueba } from '@/tematicas/store'
 import { guardarInterruptor } from '@/tematicas/TematicaRuta'
-import { christmasTree, clinkingGlasses, sparklingHeart, bouquet, necktie, sunflower, jackOLantern, sparkles } from '@/tematicas/fluent'
+import VistaPreviaModal from '@/tematicas/VistaPreviaModal'
+import { christmasTree, clinkingGlasses, sparklingHeart, bouquet, necktie, sunflower, jackOLantern, sparkles, candle } from '@/tematicas/fluent'
 
 // Panel → Temáticas (solo admin): qué fiesta se ve, calendario, aprobar, cambiar fechas, probar y forzar.
 const fmt = (s) => new Date(`${s}T12:00:00`).toLocaleDateString('es-PE', { day: 'numeric', month: 'short' })
@@ -22,6 +23,7 @@ const META = {
   'fiestas-patrias': { ilus: bandera, de: '#D92027', a: '#F4F4F5' },
   primavera: { ilus: sunflower, de: '#4AAA5C', a: '#EAB308' },
   halloween: { ilus: jackOLantern, de: '#EA7828', a: '#7C3AED' },
+  'todos-santos': { ilus: candle, de: '#8B5CF6', a: '#F59E0B' },
   'black-friday': { ilus: sparkles, de: '#18181B', a: '#E8B04B' },
 }
 
@@ -35,6 +37,7 @@ export default function AdminTematicas() {
   const [editando, setEditando] = useState(null)   // { id, desde: 'AAAA-MM-DD', hasta: 'AAAA-MM-DD' }
   const [prueba, setPruebaLocal] = useState(deLaDireccion)
   const [propia, setPropia] = useState(profile?.tematicas_on !== false)
+  const [vista, setVistaAbierta] = useState(null)   // id de la fiesta en vista previa
   useEffect(() => { tematica.iniciar() }, [])
   const hoy = hoyLima()
   const vigente = tematica.vigente()
@@ -65,7 +68,7 @@ export default function AdminTematicas() {
   function probar(id) {
     const nuevo = prueba === id ? null : id
     setPrueba(nuevo); setPruebaLocal(nuevo)
-    if (nuevo) toast.success('Vista previa solo en esta pestaña. Recorre las pantallas para verla.')
+    if (nuevo) toast.success('Probando en tu panel, solo en esta pestaña. Recorre las pantallas para verla.')
   }
   async function cambiarPropia(on) {
     setPropia(on); tematica.setPermitida(on)
@@ -166,9 +169,9 @@ export default function AdminTematicas() {
                 <span className="inline-flex items-center gap-2 mr-auto text-[12px] font-semibold text-[var(--ink-muted)]" title="Si está activa, entra sola en sus fechas">
                   <Toggle checked={ok} onChange={() => aprobar(t)} disabled={guardando}/><span className="hidden min-[400px]:inline">{ok ? 'Automática' : 'Sin aprobar'}</span>
                 </span>
-                <button onClick={() => probar(t.id)} className={`btn-sm ${prueba === t.id ? 'btn-accent' : 'btn-secondary'}`}>
-                  <IconEye size={14}/>{prueba === t.id ? 'Probando' : 'Probar'}
-                </button>
+                {prueba === t.id
+                  ? <button onClick={() => probar(t.id)} className="btn-sm btn-accent" title="Dejar de probar en mi panel"><IconX size={14}/>Probando</button>
+                  : <button onClick={() => setVistaAbierta(t.id)} className="btn-sm btn-secondary" title="Ver como proveedor o distribuidor, en celular o PC"><IconEye size={14}/>Probar</button>}
                 <button onClick={() => cambiarModo({ modo: 'forzada', id: t.id })} disabled={guardando || forzada} className={`btn-sm ${forzada ? 'btn-primary' : 'btn-secondary'}`}>
                   <IconZap size={14}/>{forzada ? 'Forzada' : 'Forzar'}
                 </button>
@@ -177,7 +180,8 @@ export default function AdminTematicas() {
           )
         })}
       </div>
-      <p className="text-[11.5px] text-[var(--ink-faint)] mt-4 px-1">Horas de Perú. <b className="font-semibold">Probar</b>: solo tú, en esta pestaña. <b className="font-semibold">Automática</b>: entra sola en sus fechas. <b className="font-semibold">Forzar</b>: la ven todos ahora.</p>
+      {vista && <VistaPreviaModal tematicaId={vista} onClose={() => setVistaAbierta(null)} onProbarEnPanel={(id) => { setVistaAbierta(null); if (prueba !== id) probar(id) }} />}
+      <p className="text-[11.5px] text-[var(--ink-faint)] mt-4 px-1">Horas de Perú. <b className="font-semibold">Probar</b>: vista previa como proveedor o distribuidor (celular o PC), sin cerrar sesión. <b className="font-semibold">Automática</b>: entra sola en sus fechas. <b className="font-semibold">Forzar</b>: la ven todos ahora.</p>
     </div>
   )
 }

@@ -14,7 +14,10 @@ export const { colores, iconos, textos, zonas, confeti, ilustracion } = crearTem
   colores: { 1: '217 32 39', 2: '160 20 30', 3: '217 32 39' },
   svgs,
   iconos: { titulo: 'bandera', adorno: 'escarapela' },
-  textos: { saludo: '¡Felices Fiestas Patrias! Banderitas, escarapela y cantutas en tu panel. ¡Viva el Perú!' },
+  textos: {
+    saludo: '¡Felices Fiestas Patrias! Banderitas, escarapela y cantutas en tu panel. ¡Viva el Perú!',
+    nota: '<b>¡Felices Fiestas Patrias!</b> Disfruta el feriado largo con tus plataformas.',
+  },
   banderin: { formas: ['bandera'], colores: ['#D92027', '#FFFFFF'], cordel: '#B4535A', borde: '#E5B5B8' },
   accesorio: { svg: svgs.escarapela, lugar: 'esquina' },
   particulas: { formas: [{ ilus: svgs.bandera }, { ilus: svgs.escarapela }, { ilus: svgs.cantuta }, 'confeti'], colores: ['#D92027', '#F87171', '#FFFFFF'], movimiento: 'cae', cantidad: [9, 14, 20], tam: [15, 23], opacidad: 0.7,

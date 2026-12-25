@@ -15,9 +15,12 @@ export const { colores, iconos, textos, zonas, confeti, ilustracion } = crearTem
   colores: { 1: '232 176 75', 2: '124 58 237', 3: '244 114 182' },
   svgs,
   iconos: { titulo: 'fuegos', adorno: 'estrella' },
-  textos: { saludo: '¡Feliz año nuevo! Que este año llegue con más clientes, más ventas y cero cuentas caídas.' },
+  textos: {
+    saludo: '¡Feliz año nuevo! Que este año llegue con más clientes, más ventas y cero cuentas caídas.',
+    nota: '<b>¡Feliz año nuevo!</b> Empieza el año con tus plataformas favoritas.',
+  },
   banderin: { formas: [{ ilus: glowingStar }, 'confeti', { ilus: partyPopper, tam: 0.9 }, 'confeti'], colores: ['#E8B04B', '#A78BFA', '#F472B6'], cordel: '#B9A57A' },
-  accesorio: { svg: gorro },
+  accesorio: { svg: gorro, ajuste: { ancho: 92, x: -46, giro: -14 } },
   particulas: { formas: ['confeti', 'confeti', 'estrella'], colores: COLORES, movimiento: 'fuegos', cantidad: [12, 20, 28], tam: [5, 10], opacidad: 0.7, estallidos: ['#E8B04B', '#F472B6', '#A78BFA', '#7DD3E0'],
     claro: { colores: ['#D4A03C', '#8B5CF6', '#EC4899', '#0EA5E9'], opacidad: 0.6 } },
   saludo: {

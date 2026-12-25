@@ -11,7 +11,19 @@ import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
 import '@/styles/globals.css'
 
-ReactDOM.createRoot(document.getElementById('root')).render(
+// Vista previa de temáticas del admin (va dentro de un iframe, con su propio enrutador de ejemplo)
+const VistaPreviaApp = React.lazy(() => import('@/tematicas/VistaPrevia'))
+const esVista = window.location.pathname.startsWith('/vista-previa')
+
+ReactDOM.createRoot(document.getElementById('root')).render(esVista ? (
+  <React.StrictMode>
+    <ThemeProvider>
+      <ToastProvider>
+        <React.Suspense fallback={null}><VistaPreviaApp /></React.Suspense>
+      </ToastProvider>
+    </ThemeProvider>
+  </React.StrictMode>
+) : (
   <React.StrictMode>
     <BrowserRouter>
       <ThemeProvider>
@@ -27,4 +39,4 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       </ThemeProvider>
     </BrowserRouter>
   </React.StrictMode>
-)
+))

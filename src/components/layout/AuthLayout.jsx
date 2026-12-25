@@ -1,4 +1,7 @@
-import { Suspense } from 'react'
+import { Suspense, useEffect } from 'react'
+import Ranura from '@/tematicas/Ranura'
+import NotaTematica from '@/tematicas/Nota'
+import { tematica } from '@/tematicas/store'
 import { Outlet, useLocation } from 'react-router-dom'
 import { BrandMark } from './Sidebar'
 import { useTheme } from '@/context/ThemeContext'
@@ -36,13 +39,25 @@ function FeatureList({ compact = false }) {
   )
 }
 
+// Temática en el inicio de sesión: la que decidió el admin (respeta si esta persona la apagó la última vez)
+function TematicaAuth() {
+  useEffect(() => {
+    let permitida = true
+    try { permitida = localStorage.getItem('sv-tm-permitida') !== 'off' } catch { /* nada */ }
+    tematica.setPermitida(permitida)
+    tematica.iniciar()
+  }, [])
+  return <><Ranura zona="fondo" /><Ranura zona="escena" /></>
+}
+
 /** Login y registro comparten este marco: al cambiar de uno a otro solo cambia el formulario */
 export default function AuthLayout() {
   const { isDark, toggle } = useTheme()
   const location = useLocation()
 
   return (
-    <div className="relative min-h-screen min-h-[100dvh] bg-[var(--surface)] overflow-hidden">
+    <div className="auth-root relative min-h-screen min-h-[100dvh] bg-[var(--surface)] overflow-hidden">
+      <TematicaAuth />
       {/* Luces ambientales suaves con los colores de marca */}
       <div aria-hidden="true" className="pointer-events-none absolute -top-48 -left-40 w-[620px] h-[620px] rounded-full blur-[110px] opacity-[.16] dark:opacity-[.12]" style={{ background: 'var(--a)' }} />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-56 right-[-10%] w-[620px] h-[620px] rounded-full blur-[120px] opacity-[.12] dark:opacity-[.10]" style={{ background: 'var(--b)' }} />
@@ -75,6 +90,7 @@ export default function AuthLayout() {
         <main className="flex flex-col items-center">
           <div className="lg:hidden self-start mb-5 pr-12"><BrandMark /></div>
 
+          <NotaTematica className="w-full max-w-[430px] mb-3 animate-slide-up" />
           <div className="card w-full max-w-[430px] p-6 animate-slide-up">
             <Suspense fallback={<div className="h-72 grid place-items-center"><Spinner size={24} /></div>}>
               {/* Solo el formulario se renueva (con un fundido suave) al ir de login a registro */}

@@ -5,6 +5,7 @@
 -- y cambia fechas: se guarda como JSON en settings.key = 'tematica' (todos pueden leerlo).
 -- El proveedor la apaga para su panel y su tienda (providers.tematicas_on) y cada persona
 -- (admin o distribuidor) la apaga solo para sí (users.tematicas_on).
+-- También deja que cada persona borre sus propias notificaciones.
 -- Se puede ejecutar más de una vez.
 
 alter table public.providers add column if not exists tematicas_on boolean not null default true;
@@ -85,6 +86,11 @@ set search_path = public
 as $$
   update public.users set tematicas_on = coalesce(p_on, true), updated_at = now() where id = auth.uid();
 $$;
+
+-- ── Notificaciones: cada persona puede borrar las suyas (botón "Borrar" y "Limpiar") ──
+drop policy if exists "Users can delete own notifications" on public.notifications;
+create policy "Users can delete own notifications" on public.notifications
+  for delete using (user_id = auth.uid());
 
 revoke all on function public.sv_admin_set_tematica(jsonb) from public, anon;
 revoke all on function public.sv_set_tematica_tienda(boolean) from public, anon;

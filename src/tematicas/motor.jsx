@@ -143,9 +143,104 @@ function crearBanderin({ formas, colores, cordel = '#9A9AA6', tam = 1, borde }) 
 }
 
 // ── Accesorio sobre el logo (gorrito, escarapela, rosa…) ──
-function crearAccesorio(svgTexto, clase) {
-  return function Accesorio() {
-    return <span aria-hidden="true" className={`tm-acc ${clase}`} dangerouslySetInnerHTML={{ __html: svgTexto }}/>
+// Todo en % del logo (sirve igual para el de 36 px del menú que para uno más grande).
+//   lugar: 'arriba' (sombreros: el ala se apoya en el borde de arriba) · 'esquina' (prendedor)
+//   ajuste: { ancho: % del logo, x: corrimiento en % de su ancho, y: % del logo, giro: grados }
+function crearAccesorio({ svg: svgTexto, lugar = 'arriba', ajuste = {} }) {
+  const clase = lugar === 'esquina' ? 'tm-acc-esquina' : 'tm-acc-logo'
+  const estilo = {}
+  if (ajuste.ancho != null) estilo['--acc-w'] = `${ajuste.ancho}%`
+  if (ajuste.x != null) estilo['--acc-x'] = `${ajuste.x}%`
+  if (ajuste.y != null) estilo['--acc-y'] = `${ajuste.y}%`
+  if (ajuste.giro != null) estilo['--acc-rot'] = `${ajuste.giro}deg`
+  if (ajuste.proporcion != null) estilo['--acc-ar'] = ajuste.proporcion
+  return function Accesorio({ animado }) {
+    return <span aria-hidden="true" className={`tm-acc ${clase} ${animado ? 'tm-acc-mece' : ''}`} style={estilo} dangerouslySetInnerHTML={{ __html: svgTexto }}/>
+  }
+}
+
+// ── Guirnalda de luces (Navidad): focos que titilan; al tocar el cable se apagan o se prenden ──
+const CLAVE_LUCES = 'sv-luces'
+function crearLuces({ colores, cordel = '#5E6B62', vidrio = '#C9D1CC' }) {
+  return function Luces({ animado }) {
+    const caja = useRef(null)
+    const [ancho, setAncho] = useState(0)
+    const recogido = useDeco('barra')
+    const [apagada, setApagada] = useState(() => { try { return localStorage.getItem(CLAVE_LUCES) === 'off' } catch { return false } })
+    const [pista, setPista] = useState(false)
+    useEffect(() => {
+      const el = caja.current
+      if (!el) return
+      const ro = new ResizeObserver(([e]) => setAncho(Math.round(e.contentRect.width)))
+      ro.observe(el)
+      const f = (e) => setApagada(e.detail)
+      window.addEventListener('sv-luces', f)
+      let a, b
+      try { if (!localStorage.getItem('sv-deco-pista')) { a = setTimeout(() => setPista(true), 3000); b = setTimeout(() => cerrarPista(), 11000) } } catch { /* nada */ }
+      return () => { ro.disconnect(); window.removeEventListener('sv-luces', f); clearTimeout(a); clearTimeout(b) }
+    }, [])
+    const cerrarPista = () => { setPista(false); try { localStorage.setItem('sv-deco-pista', '1') } catch { /* nada */ } }
+    const alternar = () => {
+      cerrarPista()
+      const nueva = !apagada
+      try { localStorage.setItem(CLAVE_LUCES, nueva ? 'off' : 'on') } catch { /* nada */ }
+      window.dispatchEvent(new CustomEvent('sv-luces', { detail: nueva }))
+      navigator.vibrate?.(8)
+    }
+    const movil = ancho < 640
+    const tramo = movil ? 84 : 116
+    const n = Math.max(1, Math.round(ancho / tramo))
+    const L = ancho / n
+    const caida = movil ? 5 : 6.5, y0 = 2
+    const porTramo = movil ? 4 : 5
+    let camino = `M0,${y0}`
+    const focos = []
+    for (let i = 0; i < n; i++) {
+      const x0 = i * L, x1 = x0 + L, cx = x0 + L / 2, cy = y0 + caida * 2
+      camino += ` Q${cx.toFixed(1)},${cy} ${x1.toFixed(1)},${y0}`
+      for (let j = 0; j < porTramo; j++) {
+        const t = (j + 0.5) / porTramo
+        const x = (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1
+        const y = (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y0
+        const dy = 2 * (1 - t) * (cy - y0) + 2 * t * (y0 - cy)
+        const k = focos.length
+        focos.push({ x, y, ang: Math.atan2(dy, L) * 57.3, c: k % colores.length, k })
+      }
+    }
+    return (
+      <div ref={caja} aria-hidden="true" className={`tm-banderin tm-luces ${apagada ? 'apagada' : ''} ${recogido ? 'recogido' : ''} ${animado ? '' : 'tm-quieto'}`}>
+        {ancho > 0 && (
+          <svg width={ancho} height={caida * 2 + 14} className="absolute left-0 top-0 overflow-visible">
+            <defs>
+              {colores.map((c, i) => (
+                <radialGradient key={i} id={`tm-halo-${i}`}><stop offset="0" stopColor={c} stopOpacity=".9"/><stop offset="1" stopColor={c} stopOpacity="0"/></radialGradient>
+              ))}
+            </defs>
+            <path d={camino} fill="none" stroke={cordel} strokeOpacity={recogido ? '.3' : '.75'} strokeWidth="1.2"/>
+            <g className="tm-banderin-piezas">
+              {focos.map((f) => (
+                <g key={f.k} transform={`translate(${f.x.toFixed(1)} ${f.y.toFixed(1)}) rotate(${f.ang.toFixed(1)})`}
+                  style={{ '--d': `${f.k * 22}ms`, '--dur': `${2.4 + (f.k % 5) * 0.5}s`, '--retraso': `${(f.k * 0.41) % 3}s` }}>
+                  <circle className="tm-halo" cx="0" cy="5.4" r="8" fill={`url(#tm-halo-${f.c})`}/>
+                  <rect x="-1.3" y="-.4" width="2.6" height="2.5" rx=".6" fill={cordel}/>
+                  <ellipse className="tm-foco" cx="0" cy="5.2" rx="2.3" ry="3.3" style={{ '--c': colores[f.c], '--vidrio': vidrio }}/>
+                  <ellipse cx="-.7" cy="4.2" rx=".55" ry="1.1" fill="#fff" opacity=".55"/>
+                </g>
+              ))}
+            </g>
+            <path d={camino} fill="none" stroke="transparent" strokeWidth="16" onClick={alternar} style={{ pointerEvents: 'stroke', cursor: 'pointer' }}>
+              <title>{apagada ? 'Prender las luces' : 'Apagar las luces'}</title>
+            </path>
+          </svg>
+        )}
+        {pista && ancho > 0 && (
+          <button onClick={alternar} tabIndex={-1} className="tm-pista" style={{ left: Math.max(12, Math.min(ancho - 230, ancho * (movil ? 0.5 : 0.36) - 100)) }}>
+            <span className="w-2 h-2 rounded-full" style={{ background: colores[0] }}/>
+            Toca las luces para {apagada ? 'prenderlas' : 'apagarlas'}
+          </button>
+        )}
+      </div>
+    )
   }
 }
 
@@ -282,8 +377,10 @@ function crearSaludo({ svg: ilus, titulo, fecha, antes, dia, despues }) {
 // ── Arma el módulo de una fiesta ──
 export function crearTematica(c) {
   const zonas = {}
-  if (c.banderin) zonas.barra = crearBanderin(c.banderin)
-  if (c.accesorio) zonas.logo = crearAccesorio(c.accesorio.svg, c.accesorio.lugar === 'esquina' ? 'tm-acc-esquina' : 'tm-acc-logo')
+  if (c.luces) zonas.barra = crearLuces(c.luces)
+  else if (c.banderin) zonas.barra = crearBanderin(c.banderin)
+  if (c.accesorio) zonas.logo = crearAccesorio(c.accesorio)
+  if (c.escena) zonas.escena = c.escena
   if (c.particulas) zonas.fondo = crearParticulas(c.particulas)
   if (c.saludo) zonas.lateral = crearSaludo(c.saludo)
   return {

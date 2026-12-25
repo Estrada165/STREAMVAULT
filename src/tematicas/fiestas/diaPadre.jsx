@@ -13,9 +13,12 @@ export const { colores, iconos, textos, zonas, confeti, ilustracion } = crearTem
   colores: { 1: '37 99 235', 2: '30 58 138', 3: '232 176 75' },
   svgs,
   iconos: { titulo: 'corbata', adorno: 'estrellita' },
-  textos: { saludo: 'Este mes celebramos a los papás. Deportes, películas y series: buenas ideas para regalar.' },
+  textos: {
+    saludo: 'Este mes celebramos a los papás. Deportes, películas y series: buenas ideas para regalar.',
+    nota: '<b>Para papá:</b> deportes, películas y series para su día.',
+  },
   banderin: { formas: [{ ilus: necktie }, 'bandera', { ilus: trophy, tam: 0.85 }, 'bandera'], colores: ['#1E3A8A', '#E8B04B', '#60A5FA'], cordel: '#7A8DB8' },
-  accesorio: { svg: sombrero },
+  accesorio: { svg: sombrero, ajuste: { ancho: 86, y: 66, giro: -8 } },
   particulas: { formas: ['estrella'], colores: ['#E8B04B', '#93C5FD', '#60A5FA'], movimiento: 'cae', cantidad: [10, 16, 22], tam: [6, 11], opacidad: 0.6,
     claro: { colores: ['#D4A03C', '#2563EB', '#1E3A8A'], opacidad: 0.5 } },
   saludo: {

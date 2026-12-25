@@ -35,14 +35,17 @@ export const TEMATICAS = [
     idea: 'Girasoles en el banderín, mariposas que cruzan aleteando y una mariquita en el logo.' },
   { id: 'halloween', nombre: 'Halloween',
     ventana: (y) => [d(y, 10, 1), d(y, 10, 31)],
-    idea: 'Calabazas, murciélagos que cruzan de vez en cuando y sombrero de bruja en el logo.' },
+    idea: 'Calabazas, murciélagos que cruzan, telarañas con arañitas que suben y bajan, luna llena y sombrero de bruja en el logo.' },
+  { id: 'todos-santos', nombre: 'Día de los Muertos',
+    ventana: (y) => [d(y, 11, 1), d(y, 11, 2)],
+    idea: 'Todos los Santos y Difuntos: velitas y flores que suben despacio, una luna tenue y un mensaje para recordar con cariño.' },
   // Black Friday: la semana del viernes después del 4.º jueves de noviembre, hasta el Cyber Monday
   { id: 'black-friday', nombre: 'Black Friday',
     ventana: (y) => { const viernes = sumar(enesimo(y, 11, 4, 4), 1); return [sumar(viernes, -4), sumar(viernes, 3)] },
     idea: 'Negro y dorado, destellos que caen y etiquetas de oferta en el banderín. Ideal para promociones.' },
   { id: 'navidad', nombre: 'Navidad', defecto: true,
     ventana: (y) => [d(y, 12, 1), d(y, 12, 31)],
-    idea: 'Guirnalda con esferas y estrellas, gorrito en el logo y nieve suave de fondo.' },
+    idea: 'Luces que titilan (se apagan al tocarlas), gorrito en el logo, nieve de fondo y un sello navideño en los productos.' },
 ]
 
 // Fecha de hoy en Perú como "AAAA-MM-DD"

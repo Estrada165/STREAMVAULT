@@ -102,7 +102,11 @@ export default function TematicaRuta() {
   const { profile, provider, isProveedor, refreshProfile } = useAuth()
   useEffect(() => { tematica.iniciar() }, [])
   const permitida = permisoDe(profile, provider)
-  useEffect(() => { tematica.setPermitida(permitida) }, [permitida])
+  useEffect(() => {
+    if (!profile) return
+    tematica.setPermitida(permitida)
+    try { localStorage.setItem('sv-tm-permitida', permitida ? 'on' : 'off') } catch { /* nada */ }
+  }, [permitida, profile])
 
   const cargada = useTematica((s) => s.cargada)
   const saludo = useTematica((s) => s.modulo?.textos?.saludo)

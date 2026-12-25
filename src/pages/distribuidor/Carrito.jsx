@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import NotaTematica from '@/tematicas/Nota'
 import { useNavigate } from 'react-router-dom'
 import { useCart } from '@/context/CartContext'
 import { useBalance } from '@/hooks/useBalance'
@@ -139,6 +140,7 @@ export default function Carrito() {
           {/* Resumen */}
           <aside className="card p-5 space-y-4 lg:sticky lg:top-6" data-tour="cart-summary">
             <h2 className="font-display font-semibold text-lg">Resumen</h2>
+            <NotaTematica />
             <div className="space-y-2">
               {grouped.map(item => (
                 <div key={item.id} className="flex justify-between gap-3 text-[13px] text-[var(--ink-muted)]">

@@ -13,17 +13,24 @@ const esfera = svg(`<circle cx="12" cy="13.5" r="7.5" fill="#D63A4A"/><rect x="1
   <path d="M5.2 12.4c2.4 1.6 11.2 1.6 13.6 0" stroke="#FFFDF8" stroke-opacity=".7" stroke-width="1.2" fill="none"/>
   <ellipse cx="9.4" cy="10.6" rx="1.6" ry="2.2" fill="#fff" opacity=".45"/>`)
 
-const svgs = { arbol: christmasTree, estrella: glowingStar, brillo: sparkles, esfera, gorro }
+const acebo = svg(`<path d="M12 12C9.6 8.4 5.6 8 3 9.6c1.2.6 1.4 1.8.8 2.8 1.4-.2 2.4.6 2.6 1.8 1-1 2.4-1 3.4-.2C9.6 12.6 10.8 12 12 12Z" fill="#2E8B57"/>
+  <path d="M12 12c2.4-3.6 6.4-4 9-2.4-1.2.6-1.4 1.8-.8 2.8-1.4-.2-2.4.6-2.6 1.8-1-1-2.4-1-3.4-.2.2-1.4-1-2-2.2-2Z" fill="#3BA36B"/>
+  <circle cx="10.4" cy="13.6" r="2.1" fill="#D63A4A"/><circle cx="13.8" cy="13.8" r="2.1" fill="#E04C5C"/><circle cx="12.1" cy="16.4" r="2.1" fill="#C92F40"/>
+  <circle cx="9.8" cy="13" r=".6" fill="#fff" opacity=".7"/><circle cx="13.2" cy="13.2" r=".6" fill="#fff" opacity=".7"/>`)
+const svgs = { arbol: christmasTree, estrella: glowingStar, brillo: sparkles, esfera, gorro, acebo }
 
 export const { colores, iconos, textos, zonas, confeti, ilustracion } = crearTematica({
   colores: { 1: '214 58 74', 2: '46 139 87', 3: '232 176 75' },
   svgs,
-  iconos: { titulo: 'arbol', adorno: 'esfera' },
-  textos: { saludo: 'Llegó diciembre: guirnalda, gorrito y nieve suave en tu panel. Si prefieres sin adornos, lo apagas aquí mismo o en tu configuración.' },
-  banderin: { formas: ['esfera', { ilus: glowingStar, tam: 0.85 }, 'esfera', 'hoja'], colores: ['#D63A4A', '#2E8B57', '#E8B04B', '#D63A4A'], cordel: '#8C9A8F' },
-  accesorio: { svg: gorro },
-  particulas: { formas: ['orbe', 'copo'], colores: ['#FFFFFF', '#E9EEF5', '#DCE7F3'], movimiento: 'cae', cantidad: [16, 26, 36], tam: [4, 10], opacidad: 0.75,
-    claro: { colores: ['#9DB8D6', '#B9CDE3', '#8FB3D9'], opacidad: 0.6 } },
+  iconos: { titulo: 'arbol', adorno: 'esfera', sello: 'acebo' },
+  textos: {
+    saludo: 'Llegó diciembre: luces que titilan, gorrito y nieve en tu panel. Toca las luces para apagarlas. Si prefieres sin adornos, lo apagas aquí mismo o en tu configuración.',
+    nota: '<b>¡Felices fiestas!</b> Una cuenta de streaming es un regalo perfecto para Navidad.',
+  },
+  luces: { colores: ['#E5384B', '#F5C542', '#2FA866', '#FFF4D6'], cordel: '#4E5F55' },
+  accesorio: { svg: gorro, ajuste: { x: -56, giro: -12 } },
+  particulas: { formas: ['orbe', 'orbe', 'copo'], colores: ['#FFFFFF', '#E9EEF5', '#DCE7F3'], movimiento: 'cae', cantidad: [30, 46, 62], tam: [3, 10], opacidad: 0.8,
+    claro: { colores: ['#9DB8D6', '#B9CDE3', '#8FB3D9'], opacidad: 0.65 } },
   saludo: {
     svg: christmasTree, fecha: '12-25', titulo: 'Felices fiestas',
     antes: (n) => `Faltan ${n} días para Navidad`, dia: '¡Feliz Navidad!', despues: 'Que cierres el año con muchas ventas',

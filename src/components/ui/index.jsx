@@ -34,8 +34,9 @@ export function Modal({ open, onClose, title, subtitle, children, footer, maxWid
   if (!open) return null
   return createPortal(
     <div className="modal-overlay" onMouseDown={e => { if (e.target === e.currentTarget) onClose?.() }}>
-      <div className={`modal-content ${maxWidth} w-full`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}>
-        <div className="flex items-start justify-between gap-3 mb-5">
+      <div className={`modal-content modal-split ${maxWidth} w-full`} role="dialog" aria-modal="true" aria-label={typeof title === 'string' ? title : undefined}>
+        {/* Cabecera fija; solo el cuerpo se desplaza (la barra queda dentro de las esquinas redondeadas) */}
+        <div className="modal-head">
           <div className="min-w-0">
             <h2 className="font-display font-semibold text-[1.15rem] leading-tight text-[var(--ink)]">{title}</h2>
             {subtitle && <p className="text-sm text-[var(--ink-muted)] mt-1">{subtitle}</p>}
@@ -44,8 +45,10 @@ export function Modal({ open, onClose, title, subtitle, children, footer, maxWid
             <IconX size={18} />
           </button>
         </div>
-        {children}
-        {footer && <div className="flex flex-wrap justify-end gap-2.5 mt-6">{footer}</div>}
+        <div className="modal-body">
+          {children}
+        </div>
+        {footer && <div className="modal-foot">{footer}</div>}
       </div>
     </div>,
     document.body
@@ -88,7 +91,7 @@ export function EmptyState({ icon: Icon, title, description, action }) {
   return (
     <div className="flex flex-col items-center justify-center py-14 text-center px-4 animate-fade-in">
       {Icon && (
-        <div className="w-14 h-14 rounded-2xl inset flex items-center justify-center mb-4 text-[var(--ink-faint)]">
+        <div className="empty-ico relative w-14 h-14 rounded-2xl inset flex items-center justify-center mb-4 text-[var(--ink-faint)]">
           <Icon size={26} />
         </div>
       )}

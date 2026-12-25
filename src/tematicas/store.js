@@ -18,11 +18,16 @@ export const MODULOS = {
   'fiestas-patrias': () => import('./fiestas/fiestasPatrias.jsx'),
   primavera: () => import('./fiestas/primavera.jsx'),
   halloween: () => import('./fiestas/halloween.jsx'),
+  'todos-santos': () => import('./fiestas/todosSantos.jsx'),
   'black-friday': () => import('./fiestas/blackFriday.jsx'),
 }
 
 const CLAVE_PRUEBA = 'sv-tematica-prueba'
+// Vista previa del admin (/vista-previa): fiesta fija solo en esa ventana, sin guardar nada
+let VISTA = null
+export function setVista(id) { VISTA = id || null; tematica.aplicar() }
 export function deLaDireccion() {
+  if (VISTA) return VISTA
   try {
     const p = new URLSearchParams(window.location.search).get('tematica')
     if (p) sessionStorage.setItem(CLAVE_PRUEBA, p)
@@ -37,7 +42,7 @@ export function setPrueba(id) {
 }
 
 const datoSvg = (s) => `url("data:image/svg+xml,${encodeURIComponent(String(s).replace(/\s+/g, ' '))}")`
-const VARIABLES = ['--tm-1', '--tm-2', '--tm-3', '--tm-titulo', '--tm-adorno']
+const VARIABLES = ['--tm-1', '--tm-2', '--tm-3', '--tm-titulo', '--tm-adorno', '--tm-sello']
 
 // ── Store mínimo (sin dependencias) ──
 let estado = {
@@ -140,5 +145,6 @@ export const tematica = {
     const poner = (v, nombre) => (nombre && svgs[nombre] ? html.style.setProperty(v, datoSvg(svgs[nombre])) : html.style.removeProperty(v))
     poner('--tm-titulo', iconos.titulo)
     poner('--tm-adorno', iconos.adorno)
+    poner('--tm-sello', iconos.sello || iconos.adorno)
   },
 }

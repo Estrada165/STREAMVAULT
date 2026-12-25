@@ -11,7 +11,7 @@
 */
 
 /* 0 · El fondo animado va detrás del contenido: el área principal deja ver el lienzo */
-html[data-tematica] .main-content { background: transparent; }
+html[data-tematica] .main-content, html[data-tematica] .auth-root { background: transparent; }
 .tm-fondo { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 
 /* 1 · Título de cada pantalla: un ícono chiquito al final */
@@ -22,17 +22,14 @@ html[data-tematica] [data-tour="page-header"] h1::after {
 }
 @keyframes tm-asomar { from { opacity: 0; transform: translateY(-4px) rotate(-12deg) scale(.7) } }
 
-/* 2 · Lo activo: menú lateral y pestañas llevan un adornito en la esquina */
-html[data-tematica] .nav-item.active { position: relative; }
-html[data-tematica] .nav-item.active::after {
-  content: ''; position: absolute; top: 3px; right: 4px; width: 11px; height: 11px; pointer-events: none;
-  background: var(--tm-adorno) center / contain no-repeat; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .18));
+/* 2 · Lo activo: en el menú, el puntito verde se cambia por el adorno de la fiesta (no los dos) */
+html[data-tematica] .nav-item.active .nav-ind {
+  width: 15px; height: 15px; border-radius: 0; box-shadow: none; flex-shrink: 0;
+  background: var(--tm-adorno) center / contain no-repeat; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .2));
+  animation: tm-latido 3.4s ease-in-out infinite;
 }
-html[data-tematica] [role="tab"][aria-selected="true"] { position: relative; }
-html[data-tematica] [role="tab"][aria-selected="true"]::after {
-  content: ''; position: absolute; top: 1px; right: 2px; width: 11px; height: 11px; pointer-events: none;
-  background: var(--tm-adorno) center / contain no-repeat;
-}
+@media (min-width: 1024px) { html[data-tematica] .collapsed .nav-item.active .nav-ind { width: 12px; height: 12px; right: 4px; margin-top: -6px; } }
+@keyframes tm-latido { 0%, 100% { transform: scale(1) rotate(0) } 50% { transform: scale(1.12) rotate(-8deg) } }
 
 /* 3 · Tarjetas: una línea finita con los colores de la fiesta en el borde de arriba
    (no toca tarjetas con fondo puesto a mano) */
@@ -67,12 +64,27 @@ html:not(.dark)[data-tematica] .tm-banderin-piezas { filter: drop-shadow(0 1px 1
 }
 @keyframes tm-pista { from { opacity: 0; transform: translateY(-6px) scale(.92) } }
 
-/* 6 · Accesorio sobre el logo: arriba (gorrito, sombrero) o en la esquina (escarapela, rosa) */
+/* 6 · Accesorio sobre el logo. Todo en % del logo: sirve para cualquier tamaño.
+   'arriba': el ala del sombrero se apoya en el borde superior (no tapa la letra del logo).
+   'esquina': prendedor que asoma por la esquina de arriba a la derecha.
+   Cada fiesta puede afinar con --acc-w (ancho), --acc-x, --acc-y y --acc-rot (ver motor.jsx). */
 .tm-logo { position: relative; display: inline-flex; flex-shrink: 0; }
 .tm-acc { display: block; position: absolute; pointer-events: none; z-index: 2; }
-.tm-acc svg { width: 100%; height: 100%; display: block; }
-.tm-acc-logo { left: 50%; top: -13px; width: 26px; height: 22px; transform: translateX(-30%) rotate(-8deg); filter: drop-shadow(0 1px 1px rgb(0 0 0 / .22)); }
-.tm-acc-esquina { right: -7px; top: -7px; width: 18px; height: 18px; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .25)); }
+.tm-acc svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.tm-acc-logo {
+  left: 50%; bottom: var(--acc-y, 70%); width: var(--acc-w, 82%); aspect-ratio: var(--acc-ar, 40 / 34);
+  transform: translateX(var(--acc-x, -50%)) rotate(var(--acc-rot, -10deg)); transform-origin: 50% 100%;
+  filter: drop-shadow(0 1.5px 1px rgb(0 0 0 / .25));
+}
+.tm-acc-esquina {
+  right: -20%; top: -20%; width: var(--acc-w, 54%); aspect-ratio: 1;
+  transform: rotate(var(--acc-rot, 12deg)); filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / .28));
+}
+.tm-acc-logo.tm-acc-mece { animation: tm-acc-mece 5s ease-in-out infinite; }
+@keyframes tm-acc-mece {
+  0%, 100% { transform: translateX(var(--acc-x, -50%)) rotate(var(--acc-rot, -10deg)) }
+  50% { transform: translateX(var(--acc-x, -50%)) rotate(calc(var(--acc-rot, -10deg) + 5deg)) }
+}
 
 /* 7 · Tarjetita del menú lateral (se oculta en pantallas bajitas para que el menú entre sin bajar) */
 .tm-lateral {
@@ -124,7 +136,58 @@ html:not(.dark)[data-tematica] .tm-banderin-piezas { filter: drop-shadow(0 1px 1
   100% { transform: translate(var(--x), calc(var(--y) + 260px)) rotate(var(--r)); opacity: 0 }
 }
 
+/* 10 · Luces de Navidad: halo que titila; apagadas quedan de vidrio y se prenden en cascada */
+.tm-foco { fill: var(--c); transition: fill .28s ease var(--d, 0s); }
+.tm-halo { opacity: .85; transition: opacity .28s ease var(--d, 0s); animation: tm-titilar var(--dur, 3s) ease-in-out var(--retraso, 0s) infinite; }
+@keyframes tm-titilar { 0%, 100% { opacity: .9 } 50% { opacity: .25 } }
+html:not(.dark) .tm-halo { opacity: .6; }
+.tm-luces.apagada .tm-foco { fill: var(--vidrio); }
+.tm-luces.apagada .tm-halo { opacity: 0; animation: none; }
+.tm-quieto .tm-halo { animation: none; }
+
+/* 11 · Modales: línea de colores arriba y el ícono de la fiesta junto al título */
+html[data-tematica] .modal-content { background-image: linear-gradient(90deg, rgb(var(--tm-1)), rgb(var(--tm-3)), rgb(var(--tm-2))); background-size: 100% 3px; background-repeat: no-repeat; }
+html[data-tematica] .modal-head h2::after {
+  content: ''; display: inline-block; width: .8em; height: .8em; margin-left: .35em; vertical-align: -.05em;
+  background: var(--tm-titulo) center / contain no-repeat;
+}
+
+/* 12 · Tarjetas de producto: un sello de la fiesta entre la portada y el texto */
+html[data-tematica] .product-card > .relative:first-child::after {
+  content: ''; position: absolute; right: 14px; bottom: -15px; z-index: 3; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--tm-sello, var(--tm-adorno)) center / 19px no-repeat, var(--surface-raised);
+  border: 1.5px solid rgb(var(--tm-1) / .55); box-shadow: 0 4px 12px var(--shadow-soft);
+  transform: rotate(-8deg); transition: transform .35s cubic-bezier(.3, 1.6, .5, 1);
+}
+html[data-tematica] .product-card:hover > .relative:first-child::after { transform: rotate(8deg) scale(1.08); }
+html[data-tematica] .product-card { border-color: color-mix(in srgb, rgb(var(--tm-1)) 22%, var(--surface-border)); }
+
+/* 13 · Nota de temporada (carrito, inicio de sesión) */
+.tm-nota {
+  display: flex; align-items: center; gap: .65rem; padding: .6rem .8rem; border-radius: .9rem;
+  border: 1px dashed rgb(var(--tm-1) / .45); background: linear-gradient(135deg, rgb(var(--tm-1) / .08), rgb(var(--tm-2) / .06));
+  font-size: 12.5px; line-height: 1.35; color: var(--ink-muted);
+}
+.tm-nota img { width: 26px; height: 26px; flex-shrink: 0; }
+.tm-nota b { color: var(--ink); font-weight: 600; }
+
+/* 14 · Escenas de fondo (telarañas de Halloween, cielo de Día de los Muertos) */
+.tm-escena { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.tm-arana { animation: tm-arana 7s ease-in-out infinite; transform-origin: top; }
+@keyframes tm-arana { 0%, 100% { transform: translateY(-14px) } 50% { transform: translateY(12px) } }
+.tm-luna { opacity: .4; }
+.dark .tm-luna { opacity: .6; filter: drop-shadow(0 0 14px rgb(253 230 138 / .55)); }
+.tm-luz-vela { position: absolute; inset: 0; background: radial-gradient(70% 40% at 50% 105%, rgb(245 158 11 / .2), transparent 70%), radial-gradient(60% 34% at 50% -5%, rgb(139 92 246 / .16), transparent 70%); }
+.dark .tm-luz-vela { background: radial-gradient(70% 40% at 50% 105%, rgb(245 158 11 / .22), transparent 70%), radial-gradient(60% 34% at 50% -5%, rgb(139 92 246 / .22), transparent 70%); }
+
+/* 15 · Pantallas vacías: el adorno de la fiesta asoma por la esquina del ícono */
+html[data-tematica] .empty-ico::after {
+  content: ''; position: absolute; right: -9px; top: -9px; width: 22px; height: 22px; pointer-events: none;
+  background: var(--tm-sello, var(--tm-adorno)) center / contain no-repeat; transform: rotate(12deg);
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / .2));
+}
+
 /* Menos movimiento */
 @media (prefers-reduced-motion: reduce) {
-  html[data-tematica] [data-tour="page-header"] h1::after, .tm-mece, .tm-gota, .tm-saludo-card, .tm-saludo-ilus { animation: none; }
+  html[data-tematica] [data-tour="page-header"] h1::after, .tm-mece, .tm-gota, .tm-saludo-card, .tm-saludo-ilus, .tm-halo, .tm-arana, .tm-acc-mece, html[data-tematica] .nav-item.active .nav-ind { animation: none; }
 }
