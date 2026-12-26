@@ -124,29 +124,37 @@ export default function ProductCard({ product, exchangeRate = 3.5, onBuy, stockC
           </span>
         </div>
 
-        <div className="p-4 flex flex-col flex-1 gap-3">
+        <div className="pc-body">
+          {/* Nombre y datos básicos */}
           <div>
-            <h3 className="font-display font-semibold text-[15px] leading-snug text-[var(--ink)] line-clamp-2">{product.name}</h3>
-            <p className="text-xs text-[var(--ink-muted)] mt-1">{deliveryTypeLabel} · {durationLabel}</p>
+            <h3 className="font-display font-semibold text-[15.5px] leading-snug text-[var(--ink)] line-clamp-2">{product.name}</h3>
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              <span className="pc-chip">{deliveryTypeLabel}</span>
+              <span className="pc-chip"><IconClock size={11} />{durationLabel}</span>
+            </div>
           </div>
 
-          {product.code_bot?.enabled && (
-            <p className="inline-flex items-center gap-1.5 self-start rounded-full px-2.5 py-1 text-[11px] font-semibold text-[var(--a)] bg-[var(--a-soft)] border border-[var(--a-line)]" title="Con cada compra recibes un enlace para sacar los códigos de inicio de sesión, hogar o viaje">
-              <IconZap size={12} />Incluye bot de códigos
-            </p>
-          )}
-
-          {isRenewable && (
-            <p className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--b)]">
-              <IconRefreshCw size={12} />
-              {showRenewalDiff ? <>Renueva a {formatUSD(renewalPrice)}</> : 'Renovable al mismo precio'}
-            </p>
+          {/* Extras (solo si los hay): bot y renovación */}
+          {(product.code_bot?.enabled || isRenewable) && (
+            <div className="flex flex-wrap gap-1.5">
+              {product.code_bot?.enabled && (
+                <span className="pc-chip pc-chip-a" title="Con cada compra recibes un enlace para sacar los códigos de inicio de sesión, hogar o viaje">
+                  <IconZap size={11} />Bot de códigos
+                </span>
+              )}
+              {isRenewable && (
+                <span className="pc-chip pc-chip-b" title={showRenewalDiff ? `Renueva a ${formatUSD(renewalPrice)}` : 'Renovable al mismo precio'}>
+                  <IconRefreshCw size={11} />{showRenewalDiff ? <>Renueva {formatUSD(renewalPrice)}</> : 'Renovable'}
+                </span>
+              )}
+            </div>
           )}
 
           <div className="flex-1" />
 
-          <div className="flex items-end justify-between gap-2">
-            <div>
+          {/* Precio, separado con una línea */}
+          <div className="pc-precio">
+            <div className="min-w-0">
               <p className="font-mono text-[1.4rem] font-medium leading-none text-[var(--ink)] tracking-tight">{formatUSD(product.price_usd)}</p>
               <p className="text-[11.5px] text-[var(--ink-faint)] mt-1">≈ S/ {(product.price_usd * exchangeRate).toFixed(2)}</p>
             </div>

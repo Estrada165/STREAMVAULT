@@ -259,8 +259,8 @@ export default function Tienda() {
           <p className="text-sm text-[var(--ink-muted)] mt-1.5">{products.length ? (conStock === products.length ? `${conStock} productos disponibles para vender hoy` : `${conStock} de ${products.length} productos con stock para vender hoy`) : 'Elige lo que quieres vender hoy'}</p>
         </div>
         {/* En escritorio el saldo ya está en el menú lateral; aquí solo se muestra en móvil */}
-        <div className="lg:hidden w-full sm:w-auto flex items-center gap-3 rounded-2xl pl-4 pr-2 py-2 bg-[var(--a-soft)] border border-[var(--a-line)]" data-tour="store-balance">
-          <div className="flex-1 min-w-0 flex items-baseline gap-2">
+        <div className="lg:hidden w-fit max-w-full flex items-center gap-4 rounded-2xl pl-4 pr-2 py-2 bg-[var(--a-soft)] border border-[var(--a-line)]" data-tour="store-balance">
+          <div className="min-w-0 flex items-baseline gap-2">
             <span className="text-[11px] font-semibold uppercase tracking-[.12em] text-[var(--ink-muted)]">Saldo</span>
             <span className="text-[1.3rem] leading-none text-[var(--ink)] truncate"><Monto value={balance} /></span>
           </div>

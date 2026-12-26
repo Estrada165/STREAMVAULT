@@ -80,6 +80,8 @@ export default function PageWrapper({ children }) {
   useEffect(() => { window.scrollTo({ top: 0 }) }, [location.pathname])
 
   const closeMenu = useCallback(() => setMenuOpen(false), [])
+  // Con el menú del celular abierto se esconde el botón flotante del asistente (tapaba la cuenta)
+  useEffect(() => { document.documentElement.classList.toggle('menu-abierto', menuOpen) }, [menuOpen])
 
   return (
     <div className={`layout-with-sidebar ${collapsed ? 'collapsed' : ''}`}>

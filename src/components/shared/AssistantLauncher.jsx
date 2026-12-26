@@ -117,7 +117,7 @@ export default function AssistantLauncher() {
       )}
 
       {/* Botón flotante */}
-      <div className={`fixed right-4 sm:right-6 z-[76] ${bottom} transition-[bottom] duration-300 ${open ? 'hidden' : ''}`} style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
+      <div className={`bot-fab-wrap fixed right-4 sm:right-6 z-[76] ${bottom} transition-[bottom] duration-300 ${open ? 'hidden' : ''}`} style={{ marginBottom: 'env(safe-area-inset-bottom)' }}>
         {hint && !open && (
           <button onClick={toggle} className="absolute bottom-full right-0 mb-3 whitespace-nowrap rounded-2xl rounded-br-md px-3.5 py-2 text-[12.5px] font-semibold bg-[var(--surface-raised)] text-[var(--ink)] border border-[var(--surface-border)] shadow-[0_10px_28px_var(--shadow)] animate-slide-up">
             ¿Dudas con precios o recargas? <span className="text-[var(--a)]">Pregúntale a {name}</span>

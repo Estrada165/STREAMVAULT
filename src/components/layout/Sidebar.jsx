@@ -9,7 +9,7 @@ import { useBalance } from '@/hooks/useBalance'
 import { APP_NAME } from '@/lib/brand'
 import Ranura from '@/tematicas/Ranura'
 import { HojaInstalar } from '@/components/shared/InstalarApp'
-import { usePWA, VERSION } from '@/lib/pwa'
+import { usePWA } from '@/lib/pwa'
 import { daysRemaining, getDaysColor, formatUSD } from '@/utils'
 import {
   LogoSV, IconHome, IconBox, IconUsers, IconShoppingCart,
@@ -96,7 +96,7 @@ export function ThemeSwitch() {
 function ThemeIconButton() {
   const { isDark, toggle } = useTheme()
   return (
-    <button onClick={toggle} className="btn-secondary btn-icon w-full sb-tip" data-tip={isDark ? 'Modo claro' : 'Modo oscuro'} aria-label={isDark ? 'Modo claro' : 'Modo oscuro'}>
+    <button onClick={toggle} className="btn-ghost p-2 flex-shrink-0 sb-tip" data-tip={isDark ? 'Modo claro' : 'Modo oscuro'} aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} title={isDark ? 'Modo claro' : 'Modo oscuro'}>
       {isDark ? <IconSun size={17} /> : <IconMoon size={17} />}
     </button>
   )
@@ -210,10 +210,9 @@ export default function Sidebar({ open, onClose, badges = {}, collapsed = false,
       <div className={`pb-4 pt-3 border-t border-[var(--surface-border)] ${collapsed ? 'lg:px-4 px-4' : 'px-4'}`}>
         <div className="sb-hide"><Ranura zona="lateral" /></div>
         {isDistribuidor && <DistributorBalance />}
-        <div className="sb-hide"><ThemeSwitch /></div>
-        <div className="sb-only-collapsed"><ThemeIconButton /></div>
 
-        <div className={`flex items-center gap-3 mt-3 ${collapsed ? 'lg:flex-col lg:gap-2 pl-1 lg:pl-0' : 'pl-1'}`}>
+        {/* Cuenta: separada del saldo con una línea. El tema va como botón chico (antes ocupaba una fila entera). */}
+        <div className={`sb-cuenta flex items-center gap-2.5 ${collapsed ? 'lg:flex-col lg:gap-2' : ''}`}>
           <span className="w-9 h-9 rounded-full inset grid place-items-center text-xs font-bold text-[var(--ink-muted)] uppercase flex-shrink-0 sb-tip" data-tip={display}>
             {display[0] || '?'}
           </span>
@@ -221,11 +220,11 @@ export default function Sidebar({ open, onClose, badges = {}, collapsed = false,
             <p className="text-[13px] font-semibold text-[var(--ink)] truncate">{display}</p>
             <p className="text-[11px] text-[var(--ink-faint)] truncate">{profile?.email}</p>
           </div>
+          <ThemeIconButton />
           <button onClick={handleSignOut} className="btn-ghost p-2 hover:!text-[var(--status-red)] sb-tip" data-tip="Cerrar sesión" aria-label="Cerrar sesión">
             <IconLogOut size={17} />
           </button>
         </div>
-        <p className="sb-hide mt-2 pl-1 text-[10px] font-mono text-[var(--ink-faint)]">StreamVault v{VERSION}</p>
       </div>
     </aside>
   )
