@@ -6,6 +6,7 @@ import { AnnouncementPopup } from '@/components/shared/Announcements'
 import AssistantLauncher from '@/components/shared/AssistantLauncher'
 import { TourHost, RouteTours } from '@/components/shared/Tour'
 import TematicaRuta from '@/tematicas/TematicaRuta'
+import { InvitacionInstalar, AvisoVersion } from '@/components/shared/InstalarApp'
 import Ranura from '@/tematicas/Ranura'
 import { PageLoader } from '@/components/ui'
 import { supabase } from '@/lib/supabase'
@@ -65,13 +66,15 @@ export default function PageWrapper({ children }) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications', filter: `user_id=eq.${profile.id}` }, refrescar)
     if (isProveedor) {
       channel = channel
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'support_tickets' }, refrescar)
+        // Tickets: solo los de su tienda. Pedidos: la tabla no guarda el proveedor, pero Supabase
+        // aplica las políticas (RLS) a cada aviso, así que solo le llegan los pedidos de sus productos.
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'support_tickets', ...(provider?.id ? { filter: `provider_id=eq.${provider.id}` } : {}) }, refrescar)
         .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, refrescar)
     }
     channel.subscribe()
     document.addEventListener('visibilitychange', alVolver)
     return () => { clearTimeout(t); document.removeEventListener('visibilitychange', alVolver); supabase.removeChannel(channel) }
-  }, [fetchCounts, isProveedor])
+  }, [fetchCounts, isProveedor, provider?.id])
 
   // Volver arriba al cambiar de página
   useEffect(() => { window.scrollTo({ top: 0 }) }, [location.pathname])
@@ -87,6 +90,8 @@ export default function PageWrapper({ children }) {
       <TourHost />
       <RouteTours user={profile} />
       <TematicaRuta />
+      <InvitacionInstalar />
+      <AvisoVersion />
       <Ranura zona="fondo" />
       <Ranura zona="escena" />
 

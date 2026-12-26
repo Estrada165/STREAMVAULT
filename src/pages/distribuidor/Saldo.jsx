@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
 import { useBalance } from '@/hooks/useBalance'
 import { useSettings } from '@/hooks/useSettings'
-import { PageHeader } from '@/components/ui'
+import { PageHeader, Monto } from '@/components/ui'
 import BalanceHistory from '@/components/shared/BalanceHistory'
 import { formatUSD } from '@/utils'
 import { IconWallet } from '@/assets/icons'
@@ -22,7 +22,7 @@ export default function DistSaldo() {
         <span className="w-14 h-14 rounded-2xl grid place-items-center bg-[var(--a-soft)] border border-[var(--a-line)] text-[var(--a)]"><IconWallet size={24} /></span>
         <div className="flex-1 min-w-[180px]">
           <p className="eyebrow">Saldo disponible</p>
-          <p className="font-mono text-[2rem] leading-tight text-[var(--ink)] mt-1">{loading ? '—' : formatUSD(balance)}</p>
+          <p className="text-[2.4rem] leading-tight text-[var(--ink)] mt-1">{loading ? '—' : <Monto value={balance} />}</p>
           <p className="text-xs text-[var(--ink-faint)]">≈ S/ {((parseFloat(balance) || 0) * rate).toFixed(2)} · recargas con {provider?.display_name || 'tu proveedor'}</p>
         </div>
         <button onClick={() => navigate('/tienda?recargar=1')} className="btn-primary">Recargar saldo</button>

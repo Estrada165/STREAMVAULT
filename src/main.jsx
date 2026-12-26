@@ -10,10 +10,12 @@ import ErrorBoundary from '@/components/ErrorBoundary'
 import '@fontsource-variable/geist'
 import '@fontsource-variable/geist-mono'
 import '@/styles/globals.css'
+import { iniciarPWA } from '@/lib/pwa'
 
 // Vista previa de temáticas del admin (va dentro de un iframe, con su propio enrutador de ejemplo)
 const VistaPreviaApp = React.lazy(() => import('@/tematicas/VistaPrevia'))
 const esVista = window.location.pathname.startsWith('/vista-previa')
+if (!esVista) iniciarPWA()
 
 ReactDOM.createRoot(document.getElementById('root')).render(esVista ? (
   <React.StrictMode>

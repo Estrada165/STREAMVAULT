@@ -27,13 +27,11 @@ const pages = {
   provVentas: () => import('@/pages/proveedor/Ventas'),
   provSoporte: () => import('@/pages/proveedor/Soporte'),
   provConfiguracion: () => import('@/pages/proveedor/Configuracion'),
-  provTutoriales: () => import('@/pages/proveedor/Tutoriales'),
   tienda: () => import('@/pages/distribuidor/Tienda'),
   distDashboard: () => import('@/pages/distribuidor/Dashboard'),
   carrito: () => import('@/pages/distribuidor/Carrito'),
   distSoporte: () => import('@/pages/distribuidor/Soporte'),
   distPerfil: () => import('@/pages/distribuidor/Perfil'),
-  distTutoriales: () => import('@/pages/distribuidor/Tutoriales'),
 }
 const L = Object.fromEntries(Object.entries(pages).map(([k, f]) => [k, lazy(f)]))
 const Login = lazy(() => authPages().then(m => ({ default: m.Login })))
@@ -44,8 +42,8 @@ const NuevaContrasena = lazy(() => authPages().then(m => ({ default: m.NuevaCont
 // Precarga en segundo plano las pantallas del rol, para que el menú abra al instante
 const ROLE_PAGES = {
   admin: ['adminDashboard', 'adminProveedores', 'adminCobros', 'adminActividad', 'adminPlataformas', 'adminTematicas', 'adminConfiguracion'],
-  proveedor: ['provDashboard', 'provPendientes', 'provVentas', 'provProductos', 'provStock', 'provDistribuidores', 'provAvisos', 'provSoporte', 'provConfiguracion', 'provTutoriales'],
-  distribuidor: ['tienda', 'distDashboard', 'distSaldo', 'distAsistente', 'carrito', 'distSoporte', 'distPerfil', 'distTutoriales'],
+  proveedor: ['provDashboard', 'provPendientes', 'provVentas', 'provProductos', 'provStock', 'provDistribuidores', 'provAvisos', 'provSoporte', 'provConfiguracion'],
+  distribuidor: ['tienda', 'distDashboard', 'distSaldo', 'distAsistente', 'carrito', 'distSoporte', 'distPerfil'],
 }
 function usePrefetch(role) {
   useEffect(() => {
@@ -148,7 +146,7 @@ export default function AppRouter() {
           <Route path="/proveedor/ventas" element={<L.provVentas />} />
           <Route path="/proveedor/soporte" element={<L.provSoporte />} />
           <Route path="/proveedor/configuracion" element={<L.provConfiguracion />} />
-          <Route path="/proveedor/tutoriales" element={<L.provTutoriales />} />
+          <Route path="/proveedor/tutoriales" element={<Navigate to="/proveedor" replace />} />
         </Route>
 
         <Route element={<RoleLayout roles={['distribuidor']} />}>
@@ -159,7 +157,7 @@ export default function AppRouter() {
           <Route path="/carrito" element={<L.carrito />} />
           <Route path="/soporte" element={<L.distSoporte />} />
           <Route path="/perfil" element={<L.distPerfil />} />
-          <Route path="/tutoriales" element={<L.distTutoriales />} />
+          <Route path="/tutoriales" element={<Navigate to="/tienda" replace />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

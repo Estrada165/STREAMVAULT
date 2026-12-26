@@ -87,6 +87,17 @@ export function StatCard({ label, value, icon: Icon, color = 'neutral', sub, hig
 // ============================================================
 // EMPTY STATE
 // ============================================================
+// Monto en dólares con jerarquía: símbolo y centavos más chicos, cifras tabulares (no "bailan" al cambiar)
+export function Monto({ value, className = '' }) {
+  const n = Number(value) || 0
+  const [ent, dec] = Math.abs(n).toFixed(2).split('.')
+  return (
+    <span className={`monto ${className}`} aria-label={`${n < 0 ? 'menos ' : ''}${ent}.${dec} dólares`}>
+      {n < 0 && '−'}<span className="monto-sym">$</span>{Number(ent).toLocaleString('en-US')}<span className="monto-dec">.{dec}</span>
+    </span>
+  )
+}
+
 export function EmptyState({ icon: Icon, title, description, action }) {
   return (
     <div className="flex flex-col items-center justify-center py-14 text-center px-4 animate-fade-in">

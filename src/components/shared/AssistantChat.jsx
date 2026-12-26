@@ -218,12 +218,6 @@ export default function AssistantChat({ ctx, storageKey = null, onAdd = null, pr
 
   return (
     <div className="flex flex-col h-full min-h-0">
-      <div className="flex items-start gap-2 rounded-xl px-3 py-2 mb-3 text-[11.5px] leading-snug text-[var(--ink-muted)] bg-[var(--surface-overlay)] border border-[var(--surface-border)]">
-        <IconInfo size={13} className="flex-shrink-0 mt-[1px]" />
-        <span className="sm:hidden">Asistente automático · <b className="font-semibold">sin IA</b> · responde solo con datos de esta tienda.</span>
-        <span className="hidden sm:inline">Asistente automático: <b className="font-semibold">no usa inteligencia artificial</b>. Responde solo con la información de esta tienda (productos, precios, stock y guías). Si algo no está aquí, te lo dice.</span>
-      </div>
-
       <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain pr-1 -mr-1 space-y-4" aria-live="polite">
         <SaludoBot />
         {msgs.map((m, i) => m.from === 'me' ? (

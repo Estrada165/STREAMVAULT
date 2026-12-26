@@ -736,3 +736,35 @@ tbody td { padding: .85rem 1rem; color: var(--ink); vertical-align: middle; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
+
+/* Montos de saldo: cifra protagonista, símbolo y centavos de apoyo */
+.monto { font-family: var(--font-display); font-weight: 650; font-variant-numeric: tabular-nums; letter-spacing: -.02em; white-space: nowrap; }
+.monto-sym { font-size: .62em; font-weight: 600; margin-right: .08em; vertical-align: .32em; opacity: .7; }
+.monto-dec { font-size: .6em; font-weight: 600; opacity: .62; margin-left: .02em; }
+
+/* Filtro "Con stock" de la tienda: botón con mini interruptor y contador */
+.filtro-stock { gap: .55rem; }
+.filtro-stock-track { position: relative; width: 28px; height: 16px; border-radius: 999px; flex-shrink: 0; background: var(--surface-border-strong); transition: background .2s; }
+.filtro-stock-track span { position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .25); transition: transform .22s cubic-bezier(.3, 1.4, .5, 1); }
+.filtro-stock.on { color: var(--ink); border-color: var(--a-line); }
+.filtro-stock.on .filtro-stock-track { background: var(--a); }
+.filtro-stock.on .filtro-stock-track span { transform: translateX(12px); }
+.filtro-stock-n { font-family: var(--font-mono); font-size: 11px; min-width: 1.4rem; height: 1.25rem; padding: 0 .35rem; border-radius: 999px; display: inline-grid; place-items: center; background: var(--surface-overlay); color: var(--ink-muted); border: 1px solid var(--surface-border); }
+.filtro-stock.on .filtro-stock-n { background: var(--a-soft); color: var(--a); border-color: var(--a-line); }
+
+/* App instalable: hoja abajo sobre fondo traslúcido (no invasiva) y aviso de versión nueva */
+.pwa-hoja { position: fixed; inset: 0; z-index: 140; display: flex; align-items: flex-end; justify-content: center; padding: 0; }
+.pwa-velo { position: absolute; inset: 0; background: rgb(10 10 12 / .28); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); animation: fadeIn .25s ease both; }
+.pwa-card {
+  position: relative; width: 100%; max-width: 420px; padding: 1.25rem 1.25rem calc(1rem + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--surface-raised) 92%, transparent); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  border: 1px solid var(--surface-border); border-bottom: 0; border-radius: 1.4rem 1.4rem 0 0; box-shadow: 0 -12px 40px var(--shadow);
+  animation: sheetUp .32s var(--ease) both;
+}
+@media (min-width: 640px) { .pwa-hoja { padding: 1.25rem; } .pwa-card { border-bottom: 1px solid var(--surface-border); border-radius: 1.4rem; padding-bottom: 1rem; } }
+.pwa-version {
+  position: fixed; z-index: 130; left: 50%; bottom: calc(1rem + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  width: min(440px, calc(100vw - 1.5rem)); display: flex; align-items: center; gap: .6rem; padding: .55rem .55rem .55rem .9rem;
+  border-radius: 1rem; font-size: 13px; color: var(--ink); background: var(--surface-raised); border: 1px solid var(--surface-border);
+  box-shadow: 0 14px 40px var(--shadow); animation: sheetUp .32s var(--ease) both;
+}

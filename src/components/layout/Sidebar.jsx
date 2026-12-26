@@ -1,4 +1,5 @@
 import { useEffect, useState, lazy, Suspense } from 'react'
+import { Monto } from '@/components/ui'
 // Notificaciones: se descargan al abrirlas por primera vez
 const NotificationCenter = lazy(() => import('@/components/shared/NotificationCenter'))
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
@@ -7,12 +8,14 @@ import { useTheme } from '@/context/ThemeContext'
 import { useBalance } from '@/hooks/useBalance'
 import { APP_NAME } from '@/lib/brand'
 import Ranura from '@/tematicas/Ranura'
+import { HojaInstalar } from '@/components/shared/InstalarApp'
+import { usePWA, VERSION } from '@/lib/pwa'
 import { daysRemaining, getDaysColor, formatUSD } from '@/utils'
 import {
   LogoSV, IconHome, IconBox, IconUsers, IconShoppingCart,
   IconHeadphones, IconSettings, IconLogOut, IconSun, IconMoon,
   IconX, IconTrendingUp, IconDatabase, IconChevronLeft, IconWallet,
-  IconStore, IconLayers, IconMonitor, IconBook, IconBell, IconDollar, IconClock, IconSend, IconChat, IconPalette
+  IconStore, IconLayers, IconMonitor, IconBook, IconBell, IconDollar, IconClock, IconSend, IconChat, IconPalette, IconDownload
 } from '@/assets/icons'
 
 export const ADMIN_NAV = [
@@ -35,7 +38,6 @@ export const PROVEEDOR_NAV = [
   { to: '/proveedor/avisos', label: 'Avisos', icon: IconSend },
   { to: '/proveedor/soporte', label: 'Soporte', icon: IconHeadphones, badgeKey: 'tickets' },
   { to: '/proveedor/configuracion', label: 'Configuración', icon: IconSettings },
-  { to: '/proveedor/tutoriales', label: 'Tutoriales', icon: IconBook },
 ]
 
 export const DISTRIBUIDOR_NAV = [
@@ -44,7 +46,6 @@ export const DISTRIBUIDOR_NAV = [
   { to: '/saldo', label: 'Mi saldo', icon: IconWallet },
   { to: '/carrito', label: 'Carrito', icon: IconShoppingCart, badgeKey: 'cart' },
   { to: '/soporte', label: 'Soporte', icon: IconHeadphones },
-  { to: '/tutoriales', label: 'Tutoriales', icon: IconBook },
   { to: '/perfil', label: 'Mi perfil', icon: IconSettings },
 ]
 
@@ -110,7 +111,7 @@ function DistributorBalance() {
       <div className="sb-hide mb-3 rounded-2xl border border-[var(--a-line)] bg-[var(--a-soft)] px-3.5 py-3 flex items-center gap-3" data-tour="side-balance">
         <button onClick={() => navigate('/saldo')} className="min-w-0 flex-1 text-left group" title="Ver movimientos">
           <p className="text-[10.5px] font-semibold uppercase tracking-[.12em] text-[var(--ink-faint)] group-hover:text-[var(--a)] transition-colors">Tu saldo →</p>
-          <p className="font-mono text-[1.3rem] font-medium text-[var(--ink)] leading-tight mt-0.5 truncate">{formatUSD(balance)}</p>
+          <p className="text-[1.55rem] text-[var(--ink)] leading-tight mt-0.5 truncate"><Monto value={balance} /></p>
         </button>
         <button onClick={go} className="btn-primary btn-sm flex-shrink-0">Recargar</button>
       </div>
@@ -124,6 +125,8 @@ function DistributorBalance() {
 export default function Sidebar({ open, onClose, badges = {}, collapsed = false, onToggleCollapse, onCountsChange }) {
   const [notifOpen, setNotifOpen] = useState(false)
   const [notifUsado, setNotifUsado] = useState(false)
+  const [instalarOpen, setInstalarOpen] = useState(false)
+  const pwa = usePWA()
   useEffect(() => { if (notifOpen) setNotifUsado(true) }, [notifOpen])
   const { profile, provider, isAdmin, isProveedor, isDistribuidor, signOut } = useAuth()
   const navigate = useNavigate()
@@ -193,8 +196,15 @@ export default function Sidebar({ open, onClose, badges = {}, collapsed = false,
             <span className="truncate sb-hide">Notificaciones</span>
             {badges.notifs > 0 && <span className="nav-badge ml-auto min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-mono font-semibold grid place-items-center bg-[var(--b)] text-white">{badges.notifs > 99 ? '99+' : badges.notifs}</span>}
           </button>
+          {!pwa.instalada && (
+            <button onClick={() => setInstalarOpen(true)} data-tip="Instalar app" aria-label="Instalar app" className="nav-item sb-tip w-full" data-tour="nav-instalar">
+              <IconDownload size={18} />
+              <span className="truncate sb-hide">Instalar app</span>
+            </button>
+          )}
         </div>
       </nav>
+      <HojaInstalar open={instalarOpen} onClose={() => setInstalarOpen(false)} />
       {notifUsado && <Suspense fallback={null}><NotificationCenter open={notifOpen} onClose={() => setNotifOpen(false)} onChange={onCountsChange} /></Suspense>}
 
       <div className={`pb-4 pt-3 border-t border-[var(--surface-border)] ${collapsed ? 'lg:px-4 px-4' : 'px-4'}`}>
@@ -215,6 +225,7 @@ export default function Sidebar({ open, onClose, badges = {}, collapsed = false,
             <IconLogOut size={17} />
           </button>
         </div>
+        <p className="sb-hide mt-2 pl-1 text-[10px] font-mono text-[var(--ink-faint)]">StreamVault v{VERSION}</p>
       </div>
     </aside>
   )
