@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef, useMemo, Fragment } from 'react'
+import { useTematica } from '@/tematicas/store'
+import { datoSvg } from '@/tematicas/deco'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { answer, buildIndex, welcomeText, SUGGESTIONS, fmtPEN, fmtUSD, durationLabel } from '@/lib/assistant'
@@ -169,6 +171,19 @@ function Block({ b, ctx, onAdd, onAsk, navigate }) {
  * Chat del asistente. Sin IA: responde con reglas usando solo los datos de la tienda.
  * ctx = { products, methods, rate, provider, balance, config }
  */
+// Saludo de temporada arriba del chat (solo si hay fiesta)
+function SaludoBot() {
+  const modulo = useTematica(s => s.modulo)
+  const texto = modulo?.textos?.bot
+  if (!texto) return null
+  return (
+    <div className="bot-saludo animate-fade-in">
+      {modulo.ilustracion && <img src={datoSvg(modulo.ilustracion)} alt="" />}
+      <span>{texto}</span>
+    </div>
+  )
+}
+
 export default function AssistantChat({ ctx, storageKey = null, onAdd = null, preview = false }) {
   const navigate = useNavigate()
   const index = useMemo(() => buildIndex(ctx.products), [ctx.products])
@@ -181,8 +196,10 @@ export default function AssistantChat({ ctx, storageKey = null, onAdd = null, pr
   const [text, setText] = useState('')
   const [typing, setTyping] = useState(false)
   const endRef = useRef(null)
+  const listRef = useRef(null)
 
-  useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }) }, [msgs, typing])
+  // Baja hasta el último mensaje moviendo solo la lista (scrollIntoView movía también la página)
+  useEffect(() => { const el = listRef.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' }) }, [msgs, typing])
   useEffect(() => { if (storageKey) { try { sessionStorage.setItem(storageKey, JSON.stringify(msgs.slice(-40))) } catch {} } }, [msgs, storageKey])
 
   function ask(q) {
@@ -201,20 +218,15 @@ export default function AssistantChat({ ctx, storageKey = null, onAdd = null, pr
 
   return (
     <div className="flex flex-col h-full min-h-0">
-      <div className="flex items-start gap-2 rounded-xl px-3 py-2 mb-3 text-[11.5px] leading-snug text-[var(--ink-muted)] bg-[var(--surface-overlay)] border border-[var(--surface-border)]">
-        <IconInfo size={13} className="flex-shrink-0 mt-[1px]" />
-        <span className="sm:hidden">Asistente automático · <b className="font-semibold">sin IA</b> · responde solo con datos de esta tienda.</span>
-        <span className="hidden sm:inline">Asistente automático: <b className="font-semibold">no usa inteligencia artificial</b>. Responde solo con la información de esta tienda (productos, precios, stock y guías). Si algo no está aquí, te lo dice.</span>
-      </div>
-
-      <div className="flex-1 min-h-0 overflow-y-auto pr-1 -mr-1 space-y-4" aria-live="polite">
+      <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain pr-1 -mr-1 space-y-4" aria-live="polite">
+        <SaludoBot />
         {msgs.map((m, i) => m.from === 'me' ? (
           <div key={i} className="flex justify-end animate-fade-in">
             <p className="max-w-[85%] rounded-2xl rounded-br-md px-3.5 py-2 text-[13.5px] bg-[var(--accent)] text-[var(--accent-ink)] whitespace-pre-wrap break-words">{m.text}</p>
           </div>
         ) : (
           <div key={i} className="flex gap-2.5 animate-slide-up">
-            <span className="w-8 h-8 rounded-xl grid place-items-center flex-shrink-0 bg-[var(--a-soft)] border border-[var(--a-line)] text-[var(--a)]"><AssistantIcon size={16} /></span>
+            <span className="bot-ava relative w-8 h-8 rounded-xl grid place-items-center flex-shrink-0 bg-[var(--a-soft)] border border-[var(--a-line)] text-[var(--a)]"><AssistantIcon size={16} /></span>
             <div className="min-w-0 flex-1 space-y-2.5 max-w-[640px]">
               {m.blocks.map((b, k) => <Block key={k} b={b} ctx={ctx} onAdd={onAdd} onAsk={ask} navigate={preview ? () => {} : navigate} />)}
             </div>
@@ -231,7 +243,7 @@ export default function AssistantChat({ ctx, storageKey = null, onAdd = null, pr
 
       <form onSubmit={e => { e.preventDefault(); ask(text) }} className="mt-3 flex items-end gap-2">
         <button type="button" onClick={() => { setMsgs(initial()) }} className="btn-ghost p-2.5" title="Nueva conversación" aria-label="Nueva conversación"><IconRefreshCw size={16} /></button>
-        <input className="input flex-1" placeholder={`Pregúntale a ${name}: "precio de Netflix", "tengo 20 soles"…`} value={text} onChange={e => setText(e.target.value)} maxLength={200} aria-label="Escribe tu pregunta" />
+        <input className="input flex-1 min-w-0 max-sm:!text-[16px]" placeholder={`Pregúntale a ${name}…`} value={text} onChange={e => setText(e.target.value)} maxLength={200} aria-label="Escribe tu pregunta" />
         <button type="submit" disabled={!text.trim() || typing} className="btn-primary btn-icon" aria-label="Enviar"><IconSend size={16} /></button>
       </form>
     </div>

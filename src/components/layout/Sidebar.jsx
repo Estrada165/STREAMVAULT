@@ -1,16 +1,21 @@
-import { useEffect, useState } from 'react'
-import NotificationCenter from '@/components/shared/NotificationCenter'
+import { useEffect, useState, lazy, Suspense } from 'react'
+import { Monto } from '@/components/ui'
+// Notificaciones: se descargan al abrirlas por primera vez
+const NotificationCenter = lazy(() => import('@/components/shared/NotificationCenter'))
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
 import { useTheme } from '@/context/ThemeContext'
 import { useBalance } from '@/hooks/useBalance'
 import { APP_NAME } from '@/lib/brand'
+import Ranura from '@/tematicas/Ranura'
+import { HojaInstalar } from '@/components/shared/InstalarApp'
+import { usePWA } from '@/lib/pwa'
 import { daysRemaining, getDaysColor, formatUSD } from '@/utils'
 import {
   LogoSV, IconHome, IconBox, IconUsers, IconShoppingCart,
   IconHeadphones, IconSettings, IconLogOut, IconSun, IconMoon,
   IconX, IconTrendingUp, IconDatabase, IconChevronLeft, IconWallet,
-  IconStore, IconLayers, IconMonitor, IconBook, IconBell, IconDollar, IconClock, IconSend, IconChat
+  IconStore, IconLayers, IconMonitor, IconBook, IconBell, IconDollar, IconClock, IconSend, IconChat, IconPalette, IconDownload
 } from '@/assets/icons'
 
 export const ADMIN_NAV = [
@@ -19,6 +24,7 @@ export const ADMIN_NAV = [
   { to: '/admin/cobros', label: 'Cobros', icon: IconDollar },
   { to: '/admin/actividad', label: 'Actividad', icon: IconLayers },
   { to: '/admin/plataformas', label: 'Plataformas', icon: IconMonitor },
+  { to: '/admin/tematicas', label: 'Temáticas', icon: IconPalette },
   { to: '/admin/configuracion', label: 'Configuración', icon: IconSettings },
 ]
 
@@ -32,7 +38,6 @@ export const PROVEEDOR_NAV = [
   { to: '/proveedor/avisos', label: 'Avisos', icon: IconSend },
   { to: '/proveedor/soporte', label: 'Soporte', icon: IconHeadphones, badgeKey: 'tickets' },
   { to: '/proveedor/configuracion', label: 'Configuración', icon: IconSettings },
-  { to: '/proveedor/tutoriales', label: 'Tutoriales', icon: IconBook },
 ]
 
 export const DISTRIBUIDOR_NAV = [
@@ -41,7 +46,6 @@ export const DISTRIBUIDOR_NAV = [
   { to: '/saldo', label: 'Mi saldo', icon: IconWallet },
   { to: '/carrito', label: 'Carrito', icon: IconShoppingCart, badgeKey: 'cart' },
   { to: '/soporte', label: 'Soporte', icon: IconHeadphones },
-  { to: '/tutoriales', label: 'Tutoriales', icon: IconBook },
   { to: '/perfil', label: 'Mi perfil', icon: IconSettings },
 ]
 
@@ -54,9 +58,12 @@ export function BrandMark({ compact = false }) {
   if (name) {
     return (
       <div className="flex items-center gap-3 min-w-0">
-        {provider.logo_url
-          ? <img src={provider.logo_url} alt="" className="w-9 h-9 rounded-xl object-cover flex-shrink-0 border border-[var(--surface-border)]" />
-          : <span className={`${KEY_TILE} font-display font-bold`}>{name[0]}</span>}
+        <span className="tm-logo">
+          {provider.logo_url
+            ? <img src={provider.logo_url} alt="" className="w-9 h-9 rounded-xl object-cover flex-shrink-0 border border-[var(--surface-border)]" />
+            : <span className={`${KEY_TILE} font-display font-bold`}>{name[0]}</span>}
+          <Ranura zona="logo" />
+        </span>
         <div className="min-w-0 leading-tight sb-hide">
           <p className="font-display font-semibold text-[1.02rem] tracking-tight text-[var(--ink)] truncate">{name}</p>
           {!compact && <p className="text-[11px] text-[var(--ink-faint)]">con {APP_NAME.first}{APP_NAME.second}</p>}
@@ -66,7 +73,7 @@ export function BrandMark({ compact = false }) {
   }
   return (
     <div className="flex items-center gap-2.5">
-      <span className={KEY_TILE}><LogoSV size={20} /></span>
+      <span className="tm-logo"><span className={KEY_TILE}><LogoSV size={20} /></span><Ranura zona="logo" /></span>
       <span className="font-display font-semibold text-[1.2rem] tracking-tight text-[var(--ink)] sb-hide">
         {APP_NAME.first}<span className="grad">{APP_NAME.second}</span>
       </span>
@@ -89,7 +96,7 @@ export function ThemeSwitch() {
 function ThemeIconButton() {
   const { isDark, toggle } = useTheme()
   return (
-    <button onClick={toggle} className="btn-secondary btn-icon w-full sb-tip" data-tip={isDark ? 'Modo claro' : 'Modo oscuro'} aria-label={isDark ? 'Modo claro' : 'Modo oscuro'}>
+    <button onClick={toggle} className="btn-ghost p-2 flex-shrink-0 sb-tip" data-tip={isDark ? 'Modo claro' : 'Modo oscuro'} aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} title={isDark ? 'Modo claro' : 'Modo oscuro'}>
       {isDark ? <IconSun size={17} /> : <IconMoon size={17} />}
     </button>
   )
@@ -104,7 +111,7 @@ function DistributorBalance() {
       <div className="sb-hide mb-3 rounded-2xl border border-[var(--a-line)] bg-[var(--a-soft)] px-3.5 py-3 flex items-center gap-3" data-tour="side-balance">
         <button onClick={() => navigate('/saldo')} className="min-w-0 flex-1 text-left group" title="Ver movimientos">
           <p className="text-[10.5px] font-semibold uppercase tracking-[.12em] text-[var(--ink-faint)] group-hover:text-[var(--a)] transition-colors">Tu saldo →</p>
-          <p className="font-mono text-[1.3rem] font-medium text-[var(--ink)] leading-tight mt-0.5 truncate">{formatUSD(balance)}</p>
+          <p className="text-[1.55rem] text-[var(--ink)] leading-tight mt-0.5 truncate"><Monto value={balance} /></p>
         </button>
         <button onClick={go} className="btn-primary btn-sm flex-shrink-0">Recargar</button>
       </div>
@@ -117,6 +124,10 @@ function DistributorBalance() {
 
 export default function Sidebar({ open, onClose, badges = {}, collapsed = false, onToggleCollapse, onCountsChange }) {
   const [notifOpen, setNotifOpen] = useState(false)
+  const [notifUsado, setNotifUsado] = useState(false)
+  const [instalarOpen, setInstalarOpen] = useState(false)
+  const pwa = usePWA()
+  useEffect(() => { if (notifOpen) setNotifUsado(true) }, [notifOpen])
   const { profile, provider, isAdmin, isProveedor, isDistribuidor, signOut } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -180,21 +191,28 @@ export default function Sidebar({ open, onClose, badges = {}, collapsed = false,
           )
         })}
         <div className="pt-2 mt-2 border-t border-[var(--surface-border)]">
-          <button onClick={() => setNotifOpen(true)} data-tip="Notificaciones" aria-label="Notificaciones" className="nav-item sb-tip w-full">
-            <IconBell size={18} />
+          <button onClick={() => setNotifOpen(true)} data-tip="Notificaciones" aria-label="Notificaciones" className={`nav-item sb-tip w-full ${badges.notifs > 0 ? 'nav-notif-on' : ''}`}>
+            <IconBell size={18} className={badges.notifs > 0 ? 'campana-suena' : ''} />
             <span className="truncate sb-hide">Notificaciones</span>
             {badges.notifs > 0 && <span className="nav-badge ml-auto min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-mono font-semibold grid place-items-center bg-[var(--b)] text-white">{badges.notifs > 99 ? '99+' : badges.notifs}</span>}
           </button>
+          {!pwa.instalada && (
+            <button onClick={() => setInstalarOpen(true)} data-tip="Instalar app" aria-label="Instalar app" className="nav-item sb-tip w-full" data-tour="nav-instalar">
+              <IconDownload size={18} />
+              <span className="truncate sb-hide">Instalar app</span>
+            </button>
+          )}
         </div>
       </nav>
-      <NotificationCenter open={notifOpen} onClose={() => setNotifOpen(false)} onChange={onCountsChange} />
+      <HojaInstalar open={instalarOpen} onClose={() => setInstalarOpen(false)} />
+      {notifUsado && <Suspense fallback={null}><NotificationCenter open={notifOpen} onClose={() => setNotifOpen(false)} onChange={onCountsChange} /></Suspense>}
 
       <div className={`pb-4 pt-3 border-t border-[var(--surface-border)] ${collapsed ? 'lg:px-4 px-4' : 'px-4'}`}>
+        <div className="sb-hide"><Ranura zona="lateral" /></div>
         {isDistribuidor && <DistributorBalance />}
-        <div className="sb-hide"><ThemeSwitch /></div>
-        <div className="sb-only-collapsed"><ThemeIconButton /></div>
 
-        <div className={`flex items-center gap-3 mt-3 ${collapsed ? 'lg:flex-col lg:gap-2 pl-1 lg:pl-0' : 'pl-1'}`}>
+        {/* Cuenta: separada del saldo con una línea. El tema va como botón chico (antes ocupaba una fila entera). */}
+        <div className={`sb-cuenta flex items-center gap-2.5 ${collapsed ? 'lg:flex-col lg:gap-2' : ''}`}>
           <span className="w-9 h-9 rounded-full inset grid place-items-center text-xs font-bold text-[var(--ink-muted)] uppercase flex-shrink-0 sb-tip" data-tip={display}>
             {display[0] || '?'}
           </span>
@@ -202,7 +220,7 @@ export default function Sidebar({ open, onClose, badges = {}, collapsed = false,
             <p className="text-[13px] font-semibold text-[var(--ink)] truncate">{display}</p>
             <p className="text-[11px] text-[var(--ink-faint)] truncate">{profile?.email}</p>
           </div>
-          <button onClick={handleSignOut} className="btn-ghost p-2 hover:!text-[var(--status-red)] sb-tip" data-tip="Cerrar sesión" aria-label="Cerrar sesión">
+          <button onClick={handleSignOut} className="btn-salir sb-tip" data-tip="Cerrar sesión" aria-label="Cerrar sesión" title="Cerrar sesión">
             <IconLogOut size={17} />
           </button>
         </div>

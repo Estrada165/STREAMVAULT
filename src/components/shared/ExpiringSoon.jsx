@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import { PlatformLogo } from '@/utils/platform'
 import { waLink } from '@/lib/whatsapp'
 import { daysLeft, clientReminder, providerRenewal, getReminded, markReminded } from '@/lib/reminders'
-import { IconClock, IconWhatsApp, IconRefreshCw, IconCheck, IconChevronDown } from '@/assets/icons'
+import { IconClock, IconWhatsApp, IconRefreshCw, IconCheck, IconChevronLeft, IconChevronRight } from '@/assets/icons'
 
 function agoShort(isoDate) {
   const d = Math.floor((Date.now() - new Date(isoDate)) / 86400000)
@@ -20,16 +20,30 @@ function DaysChip({ days }) {
  * Un toque para recordarle al cliente y otro para pedir la renovación al proveedor.
  */
 export default function ExpiringSoon({ orders, exchangeRate = 3.5 }) {
-  const [showAll, setShowAll] = useState(false)
   const [, force] = useState(0)
+  const carril = useRef(null)
+  const [bordes, setBordes] = useState({ ini: true, fin: true })
 
   const list = orders
     .map(o => ({ ...o, _days: daysLeft(o.expires_at) }))
     .filter(o => o._days !== null && ((o.status === 'activo' && o._days <= 7) || (o.status === 'expirado' && o._days >= -3)))
     .sort((a, b) => a._days - b._days)
 
+  // Carrusel: se desliza de lado (con el dedo o las flechas); todas las tarjetas miden lo mismo
+  const medir = () => {
+    const el = carril.current
+    if (!el) return
+    setBordes({ ini: el.scrollLeft < 8, fin: el.scrollLeft + el.clientWidth > el.scrollWidth - 8 })
+  }
+  useEffect(() => { medir(); window.addEventListener('resize', medir); return () => window.removeEventListener('resize', medir) }, [list.length])
+  const mover = (dir) => {
+    const el = carril.current
+    const paso = el?.querySelector('li')?.getBoundingClientRect().width || 280
+    el?.scrollBy({ left: dir * (paso + 12), behavior: 'smooth' })
+  }
+
   if (!list.length) return null
-  const shown = showAll ? list : list.slice(0, 6)
+  const shown = list
   const urgent = list.filter(o => o._days <= 1).length
 
   function remind(o) {
@@ -55,14 +69,20 @@ export default function ExpiringSoon({ orders, exchangeRate = 3.5 }) {
             <p className="text-xs text-[var(--ink-muted)]">{urgent ? `${urgent} vence${urgent === 1 ? '' : 'n'} hoy o mañana · ` : ''}Avisa a tus clientes y asegura la renovación</p>
           </div>
         </div>
+        {list.length > 1 && (
+          <div className="hidden sm:flex items-center gap-1.5">
+            <button onClick={() => mover(-1)} disabled={bordes.ini} className="btn-secondary btn-icon !w-9 !h-9 disabled:opacity-40" aria-label="Anteriores"><IconChevronLeft size={16} /></button>
+            <button onClick={() => mover(1)} disabled={bordes.fin} className="btn-secondary btn-icon !w-9 !h-9 disabled:opacity-40" aria-label="Siguientes"><IconChevronRight size={16} /></button>
+          </div>
+        )}
       </div>
 
-      <ul className="grid gap-2.5 sm:grid-cols-2 xl:grid-cols-3">
+      <ul ref={carril} onScroll={medir} className="carril-vencen no-scrollbar">
         {shown.map(o => {
           const reminded = getReminded(o.id)
           const platform = o.products?.platforms
           return (
-            <li key={o.id} className="rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-side)] p-3 flex flex-col gap-3 transition-colors hover:border-[var(--surface-border-strong)]">
+            <li key={o.id} className="rounded-2xl border border-[var(--surface-border)] bg-[var(--surface-side)] p-3 flex flex-col justify-between gap-3 transition-colors hover:border-[var(--surface-border-strong)]">
               <div className="flex items-center gap-3 min-w-0">
                 <PlatformLogo name={platform?.name} filename={platform?.logo_filename} size={36} />
                 <div className="min-w-0 flex-1">
@@ -86,11 +106,7 @@ export default function ExpiringSoon({ orders, exchangeRate = 3.5 }) {
         })}
       </ul>
 
-      {list.length > 6 && (
-        <button onClick={() => setShowAll(v => !v)} className="btn-ghost btn-sm mx-auto mt-3 flex">
-          {showAll ? 'Ver menos' : `Ver los ${list.length}`}<IconChevronDown size={14} className={`transition-transform ${showAll ? 'rotate-180' : ''}`} />
-        </button>
-      )}
+      {list.length > 1 && <p className="sm:hidden text-center text-[11px] text-[var(--ink-faint)] mt-2">Desliza para ver los {list.length} →</p>}
     </section>
   )
 }

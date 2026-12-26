@@ -28,7 +28,7 @@ function prev() { set({ step: Math.max(0, state.step - 1) }) }
 export function useAutoTour(id, user, opts = {}) {
   const { ready = true, delay = 700 } = opts
   useEffect(() => {
-    if (!user?.id || !ready || !TOURS[id] || wasSeen(user.id, id)) return
+    if (window.__svVista || !user?.id || !ready || !TOURS[id] || wasSeen(user.id, id)) return
     // Si hay algo abierto encima (un aviso, un modal), espera a que se cierre
     let tries = 0, iv = null
     const t = setTimeout(() => {
@@ -70,14 +70,14 @@ export function RouteTourButton() {
   useStyles()
   if (!id) return null
   return (
-    <button type="button" className="tour-btn" onClick={() => startTour(id)} aria-label="Ver guía de esta pantalla" title="Ver guía de esta pantalla" data-tour="tour-btn">
-      <IconBook size={15} />
+    <button type="button" className="tour-btn tour-btn-guia" onClick={() => startTour(id)} aria-label="Ver guía de esta pantalla" title="Ver guía de esta pantalla" data-tour="tour-btn">
+      <IconBook size={15} /><span className="tour-btn-txt">Guía</span>
     </button>
   )
 }
 
 /* ══ Host (uno solo, en el Layout) ════════════════════════ */
-const PAD = 8, GAP = 14, M = 16
+const PAD = 10, GAP = 16, M = 16
 
 function findVisible(selector) {
   if (!selector) return null
@@ -187,15 +187,17 @@ const CSS = `
 .tour-layer { position: fixed; inset: 0; z-index: 9000; }
 .tour-hole {
   position: absolute; border-radius: 16px; pointer-events: none;
-  box-shadow: 0 0 0 2px var(--a), 0 0 0 9999px rgba(10,12,18,.55);
+  box-shadow: 0 0 0 3px var(--a), 0 0 0 7px color-mix(in srgb, var(--a) 22%, transparent), 0 0 30px 6px color-mix(in srgb, var(--a) 30%, transparent), 0 0 0 9999px rgba(10,12,18,.62);
+  animation: tourPulse 2.4s ease-in-out infinite;
   transition: left .32s var(--ease, cubic-bezier(.2,.8,.2,1)), top .32s var(--ease, cubic-bezier(.2,.8,.2,1)), width .32s var(--ease, cubic-bezier(.2,.8,.2,1)), height .32s var(--ease, cubic-bezier(.2,.8,.2,1));
 }
-.dark .tour-hole { box-shadow: 0 0 0 2px var(--a), 0 0 26px 4px color-mix(in srgb, var(--a) 40%, transparent), 0 0 0 9999px rgba(0,0,0,.78); }
+.dark .tour-hole { box-shadow: 0 0 0 3px var(--a), 0 0 0 7px color-mix(in srgb, var(--a) 25%, transparent), 0 0 32px 6px color-mix(in srgb, var(--a) 45%, transparent), 0 0 0 9999px rgba(0,0,0,.8); }
+@keyframes tourPulse { 50% { outline: 2px solid color-mix(in srgb, var(--a) 35%, transparent); outline-offset: 10px } }
 .tour-veil { position: absolute; inset: 0; background: rgba(10,12,18,.55); }
 .dark .tour-veil { background: rgba(0,0,0,.78); }
 .tour-card {
   position: absolute; padding: 18px 18px 16px; border-radius: 1.25rem; max-height: calc(100dvh - 32px); overflow-y: auto;
-  background: var(--surface-raised); border: 1px solid var(--a-line);
+  background: var(--surface-raised); border: 1px solid var(--a-line); border-top: 3px solid var(--a);
   box-shadow: 0 22px 60px var(--shadow), 0 0 0 1px var(--surface-border);
   animation: tourIn .22s ease both;
 }
@@ -217,6 +219,9 @@ const CSS = `
   box-shadow: inset 0 1px 0 var(--hl, transparent), 0 2px 0 var(--key-edge, rgba(0,0,0,.12)); transition: color .15s, border-color .15s;
 }
 .tour-btn:hover { color: var(--a); border-color: var(--a-line); }
+.tour-btn-guia { width: auto; padding: 0 .7rem; gap: .35rem; display: inline-flex; align-items: center; font-size: 12.5px; font-weight: 650; color: var(--a); background: var(--a-soft); border-color: var(--a-line); }
+.tour-btn-guia:hover { background: color-mix(in srgb, var(--a) 18%, var(--surface-raised)); }
+@media (max-width: 479px) { .tour-btn-guia { width: 34px; padding: 0; justify-content: center; } .tour-btn-txt { display: none; } }
 .tour-btn:active { transform: translateY(2px); box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .tour-hole, .tour-card { transition: none; animation: none; } }
 `

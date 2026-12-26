@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sin conexión · StreamVault</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: #F4F4F5; color: #18181B; }
+  @media (prefers-color-scheme: dark) { body { background: #0A0A0C; color: #F2F2F4; } .card { background: #17171B !important; border-color: #2A2A30 !important; } p { color: #A1A1AA !important; } }
+  .card { max-width: 340px; margin: 24px; padding: 28px 24px; text-align: center; background: #fff; border: 1px solid #E4E4E7; border-radius: 22px; }
+  img { width: 56px; height: 56px; border-radius: 14px; }
+  h1 { font-size: 20px; margin: 16px 0 6px; }
+  p { font-size: 14px; line-height: 1.45; color: #52525B; margin: 0 0 20px; }
+  button { font: inherit; font-weight: 600; padding: 11px 20px; border-radius: 12px; border: 0; background: #14B8A6; color: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <img src="/icons/icon-192.png" alt="">
+    <h1>Sin conexión</h1>
+    <p>Revisa tu internet. Cuando vuelva la conexión, StreamVault se abrirá con tus datos al día.</p>
+    <button onclick="location.reload()">Reintentar</button>
+  </div>
+</body>
+</html>

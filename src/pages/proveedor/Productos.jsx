@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom'
 import { PageHeader, Modal, Alert, Spinner, EmptyState, Toggle, Tabs, Badge, PageLoader, useToast, useConfirm } from '@/components/ui'
 import { getPlatformColor } from '@/utils/platform'
 import { ProductCover, normalizeCardStyle, CARD_FIT, CARD_POS, CARD_COLOR_USES } from '@/components/shared/ProductCard'
-import { IconPlus, IconEdit, IconTrash, IconBox, IconRefreshCw, IconSearch, IconDatabase, IconZap } from '@/assets/icons'
+import { IconPlus, IconEdit, IconTrash, IconBox, IconRefreshCw, IconSearch, IconDatabase, IconZap, IconClock } from '@/assets/icons'
 import { formatUSD, getDeliveryTypeLabel } from '@/utils'
 import CodeBotProductSection from '@/components/shared/CodeBotProductSection'
 import { codebot } from '@/lib/codebot'
@@ -308,30 +308,42 @@ export default function ProveedorProductos() {
                     <ProductCover className="!aspect-[2/1]" style={p.card_style} imageUrl={p.image_url} platformName={platformName} logoFilename={p.custom_platform_name ? null : p.platforms?.logo_filename} tint={getPlatformColor(platformName)} />
                     {!p.is_active && <span className="absolute top-3 left-3 badge !bg-[var(--surface-raised)]">Oculto</span>}
                   </div>
-                  <div className="p-4 flex flex-col gap-4 flex-1">
-                  <div className="flex items-start gap-3">
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-semibold text-[14.5px] text-[var(--ink)] leading-snug line-clamp-2">{p.name}</h3>
-                      <p className="text-xs text-[var(--ink-muted)] mt-0.5">{platformName} · {getDisplayDeliveryType(p)} · {p.duration_days} días</p>
+                  <div className="pc-body">
+                  {/* Nombre | visible (interruptor) */}
+                  <div className="pc-cabeza">
+                    <div className="min-w-0">
+                      <h3 className="font-display font-semibold text-[15px] text-[var(--ink)] leading-snug line-clamp-2">{p.name}</h3>
+                      <p className="text-[11.5px] text-[var(--ink-faint)] mt-0.5 truncate">{platformName}</p>
                     </div>
                     <Toggle checked={p.is_active} onChange={() => toggleProduct(p)} />
                   </div>
 
-                  <div className="flex items-end justify-between gap-3">
-                    <div>
-                      <p className="font-mono text-xl text-[var(--ink)] leading-none">{formatUSD(p.price_usd)}</p>
-                      <p className="text-[11px] text-[var(--ink-faint)] mt-1">S/ {(p.price_usd * rate).toFixed(2)}{renewDiff ? ` · renueva ${formatUSD(p.renewal_price_usd)}` : ''}</p>
+                  {/* Tipo, duración y extras */}
+                  <div className="flex flex-wrap gap-1.5">
+                    <span className="pc-chip">{getDisplayDeliveryType(p)}</span>
+                    <span className="pc-chip"><IconClock size={11} />{p.duration_days} días</span>
+                    {p.is_renewable && <span className="pc-chip pc-chip-b"><IconRefreshCw size={11} />{renewDiff ? `Renueva ${formatUSD(p.renewal_price_usd)}` : 'Renovable'}</span>}
+                    {p.code_bot?.enabled && <span className="pc-chip pc-chip-a" title={`Entrega enlace del bot de códigos (${p.code_bot.platform_name || ''})`}><IconZap size={11} />Bot de códigos</span>}
+                  </div>
+
+                  <div className="flex-1" />
+
+                  {/* Precio | stock */}
+                  <div className="pc-precio">
+                    <div className="min-w-0">
+                      <p className="pc-eti">Precio</p>
+                      <p className="font-mono text-[1.3rem] font-medium leading-none text-[var(--ink)] tracking-tight mt-1">{formatUSD(p.price_usd)}</p>
+                      <p className="text-[11px] text-[var(--ink-faint)] mt-1">S/ {(p.price_usd * rate).toFixed(2)}</p>
                     </div>
-                    <div className="flex flex-col items-end gap-1.5">
+                    <div className="min-w-0 flex flex-col items-end gap-1">
+                      <p className="pc-eti">{isStock ? 'Stock' : 'Entrega'}</p>
                       {isStock
                         ? <Badge color={stock === 0 ? 'red' : stock < 3 ? 'yellow' : 'green'} dot>{stock === 0 ? 'Sin stock' : `${stock} en stock`}</Badge>
                         : <Badge color="violet">A pedido{p.stock_qty > 0 ? ` · ${p.stock_qty}` : p.stock_qty === 0 ? ' · agotado' : ''}</Badge>}
-                      {p.is_renewable && <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--b)]"><IconRefreshCw size={11} />Renovable</span>}
-                      {p.code_bot?.enabled && <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--a)]" title={`Entrega enlace del bot de códigos (${p.code_bot.platform_name || ''})`}><IconZap size={11} />Bot de códigos</span>}
                     </div>
                   </div>
 
-                  <div className="flex gap-2 pt-3 border-t border-[var(--surface-border)]">
+                  <div className="flex gap-2">
                     <button onClick={() => openEdit(p)} className="btn-secondary btn-sm flex-1"><IconEdit size={13} />Editar</button>
                     {isStock && <Link to="/proveedor/stock" state={{ productId: p.id }} className="btn-secondary btn-sm flex-1"><IconDatabase size={13} />Stock</Link>}
                     <button onClick={() => deleteProduct(p)} className="btn-secondary btn-sm btn-icon hover:!text-[var(--status-red)]" aria-label="Eliminar producto"><IconTrash size={14} /></button>

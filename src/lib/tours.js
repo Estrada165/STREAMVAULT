@@ -127,6 +127,7 @@ export const TOURS = {
     { target: '[data-tour="tabs"]', title: 'Por pestañas', text: '<b>Tienda</b>: marca e invitación. <b>Pagos</b>: Yape, Plin, etc. <b>Bot de códigos</b>: StreamPanel. <b>Asistente</b>: respuestas automáticas.' },
     { target: '[data-tour="cfg-brand"]', title: 'Tu marca', text: 'Nombre, logo y colores que ven tus distribuidores.' },
     { target: '[data-tour="cfg-invite"]', title: 'Invitación y soporte', text: 'Tu código para que se registren y el WhatsApp donde te llegan avisos de recargas y tickets.' },
+    { target: '[data-tour="cfg-tematica"]', title: 'Temáticas festivas', text: 'Decoración de temporada (Navidad, Año Nuevo…) en tu panel y en tu tienda. Si no la quieres, apágala aquí.' },
   ],
 
   // ── DISTRIBUIDOR ──
@@ -163,6 +164,7 @@ export const TOURS = {
     { title: 'Mi perfil', text: 'Tus datos, tu contraseña, tus colores y el mensaje que envías a tus clientes.' },
     { target: '[data-tour="profile-template"]', title: 'Plantilla de WhatsApp', text: 'Personaliza el mensaje con las credenciales. Toca una variable (cliente, correo, contraseña…) para agregarla.' },
     { target: '[data-tour="profile-colors"]', title: 'Tus colores', text: 'Cambia los colores del panel solo para ti.' },
+    { target: '[data-tour="cfg-tematica"]', title: 'Temáticas festivas', text: 'La decoración de temporada. Puedes apagarla solo para ti, o quitar el fondo animado o el banderín.' },
   ],
 }
 

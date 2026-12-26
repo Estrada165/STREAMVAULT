@@ -1,3 +1,4 @@
+import TarjetaTematica from '@/tematicas/TarjetaTematica'
 import { useState, useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { supabase } from '@/lib/supabase'
@@ -195,6 +196,7 @@ export default function ProveedorConfiguracion() {
             </div>
           </section>
 
+          <div className="space-y-5">
           {/* Acceso */}
           <section className="card p-5 sm:p-6" data-tour="cfg-invite">
             <SectionTitle icon={<IconSettings size={18} />} title="Invitación y soporte" />
@@ -212,6 +214,9 @@ export default function ProveedorConfiguracion() {
               </div>
             </div>
           </section>
+
+          <TarjetaTematica />
+          </div>
       </div>
       )}
 

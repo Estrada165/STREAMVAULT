@@ -1,8 +1,9 @@
+import TarjetaTematica from '@/tematicas/TarjetaTematica'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
 import { useBalance } from '@/hooks/useBalance'
-import { PageHeader, Alert, Spinner } from '@/components/ui'
+import { PageHeader, Alert, Spinner, Monto } from '@/components/ui'
 import { IconUser, IconKey, IconWhatsApp, IconCheck } from '@/assets/icons'
 import { formatUSD } from '@/utils'
 import { DEFAULT_TEMPLATE, fillTemplate } from '@/lib/whatsapp'
@@ -214,7 +215,7 @@ export default function DistPerfil() {
             </div>
             <div className="ml-auto text-right lg:hidden">
               <p className="eyebrow">Saldo</p>
-              <p className="font-mono text-xl grad">{formatUSD(balance)}</p>
+              <p className="text-2xl text-[var(--ink)]"><Monto value={balance} /></p>
             </div>
           </div>
 
@@ -280,6 +281,7 @@ export default function DistPerfil() {
           </div>
         </div>
         <PanelColors />
+        <TarjetaTematica />
         </div>
       </div>
     </div>

@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext'
 import { useCart } from '@/context/CartContext'
 import { useBalance } from '@/hooks/useBalance'
 import { useSettings } from '@/hooks/useSettings'
-import { EmptyState, Modal, SkeletonGrid, useToast } from '@/components/ui'
+import { EmptyState, Modal, SkeletonGrid, useToast, Monto } from '@/components/ui'
 import ProductCard from '@/components/shared/ProductCard'
 import { getMethodMeta, MethodLogo } from '@/lib/paymentMethods'
 import { PlatformLogo } from '@/utils/platform'
@@ -245,23 +245,24 @@ export default function Tienda() {
   }, [products, search, filterPlatform, onlyAvailable, stockCounts])
 
   const firstName = (profile?.full_name || profile?.email || '').split(/[ @]/)[0]
+  const conStock = useMemo(() => products.filter(isAvailable).length, [products, stockCounts])
 
   return (
-    <div className="pb-24 lg:pb-0">
+    <div className="pb-20 lg:pb-0">
       {/* Encabezado */}
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-6 animate-slide-up">
+      <div className="cabecera-tienda flex flex-wrap items-end justify-between gap-4 mb-6 animate-slide-up">
         <div className="min-w-0">
           <p className="eyebrow mb-2">Tienda de {provider?.display_name || 'tu proveedor'}</p>
           <h1 className="font-display text-[1.9rem] md:text-[2.4rem] leading-[1.02] text-[var(--ink)]">
             Hola, <span className="ser grad">{firstName || 'bienvenido'}</span>
           </h1>
-          <p className="text-sm text-[var(--ink-muted)] mt-1.5">{products.length ? `${products.length} productos disponibles para vender hoy` : 'Elige lo que quieres vender hoy'}</p>
+          <p className="text-sm text-[var(--ink-muted)] mt-1.5">{products.length ? (conStock === products.length ? `${conStock} productos disponibles para vender hoy` : `${conStock} de ${products.length} productos con stock para vender hoy`) : 'Elige lo que quieres vender hoy'}</p>
         </div>
         {/* En escritorio el saldo ya está en el menú lateral; aquí solo se muestra en móvil */}
-        <div className="lg:hidden w-full sm:w-auto flex items-center gap-3 rounded-2xl pl-4 pr-2 py-2 bg-[var(--a-soft)] border border-[var(--a-line)]" data-tour="store-balance">
-          <div className="flex-1 min-w-0 flex items-baseline gap-2">
+        <div className="lg:hidden w-fit max-w-full flex items-center gap-4 rounded-2xl pl-4 pr-2 py-2 bg-[var(--a-soft)] border border-[var(--a-line)]" data-tour="store-balance">
+          <div className="min-w-0 flex items-baseline gap-2">
             <span className="text-[11px] font-semibold uppercase tracking-[.12em] text-[var(--ink-muted)]">Saldo</span>
-            <span className="font-mono text-lg text-[var(--ink)] truncate">{formatUSD(balance)}</span>
+            <span className="text-[1.3rem] leading-none text-[var(--ink)] truncate"><Monto value={balance} /></span>
           </div>
           {paymentMethods.length > 0 && (
             <button onClick={() => setRecharge({ method: null })} className="btn-primary btn-sm !px-3.5">Recargar</button>
@@ -292,8 +293,11 @@ export default function Tienda() {
           {search && <button onClick={() => setSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 btn-ghost p-1.5" aria-label="Limpiar"><IconX size={14} /></button>}
         </label>
         <div className="flex gap-2.5">
-          <button onClick={() => setOnlyAvailable(v => !v)} className={`btn-secondary flex-1 sm:flex-none ${onlyAvailable ? 'is-down !text-[var(--a)]' : ''}`} aria-pressed={onlyAvailable}>
-            <span className="dot" style={{ color: onlyAvailable ? 'var(--a)' : 'var(--ink-faint)' }} />Solo disponibles
+          {/* Interruptor "Con stock": se ve prendido/apagado y cuenta cuántos hay */}
+          <button onClick={() => setOnlyAvailable(v => !v)} role="switch" aria-checked={onlyAvailable} title="Mostrar solo productos con stock"
+            className={`filtro-stock btn-secondary flex-1 sm:flex-none ${onlyAvailable ? 'on' : ''}`}>
+            <span className="filtro-stock-track" aria-hidden="true"><span /></span>
+            Con stock<span className="filtro-stock-n">{conStock}</span>
           </button>
           <AnnouncementsButton className="flex-1 sm:flex-none" />
         </div>
@@ -330,18 +334,14 @@ export default function Tienda() {
         )
       }
 
-      {/* Barra del carrito (móvil) */}
+      {/* Carrito: pastilla compacta abajo a la derecha, al lado del botón del asistente (no encima ni
+          a todo lo ancho). Al agregar, rebota; en el celular solo muestra el ícono, la cantidad y el total. */}
       {count > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-30 p-3 lg:hidden animate-slide-up" style={{ paddingBottom: 'calc(.75rem + env(safe-area-inset-bottom))' }}>
-          <Link to="/carrito" className="btn-primary w-full !h-14 !justify-between !px-5 !rounded-2xl">
-            <span className="inline-flex items-center gap-2"><IconShoppingCart size={18} />{count} en el carrito</span>
-            <span className="font-mono">{formatUSD(total)} →</span>
-          </Link>
-        </div>
-      )}
-      {count > 0 && (
-        <button onClick={() => navigate('/carrito')} className="hidden lg:inline-flex btn-primary fixed bottom-6 right-6 z-30 !rounded-2xl !h-14 !px-5 animate-slide-up">
-          <IconShoppingCart size={18} />Ver carrito · {count}<span className="font-mono opacity-80 ml-1">{formatUSD(total)}</span>
+        <button key={count} onClick={() => navigate('/carrito')} aria-label={`Ver carrito: ${count} productos, ${formatUSD(total)}`}
+          className={`carrito-pill ${provider?.assistant?.enabled === false ? 'sin-bot' : ''}`}>
+          <span className="relative inline-flex"><IconShoppingCart size={18} /><span className="carrito-pill-n">{count}</span></span>
+          <span className="hidden sm:inline">Ver carrito</span>
+          <span className="font-mono text-[13px] opacity-85">{formatUSD(total)}</span>
         </button>
       )}
 

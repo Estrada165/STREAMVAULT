@@ -43,7 +43,7 @@ export function ProductCover({ imageUrl, platformName, logoFilename, tint, style
     <div className={`cover ${show ? (contain ? 'is-contain' : 'is-fill') : ''} ${className}`} style={background ? { background } : undefined}>
       {show ? (
         <>
-          {contain && !st.color && <img src={imageUrl} alt="" aria-hidden="true" className="cover-bg" />}
+          {contain && !st.color && <img src={imageUrl} alt="" aria-hidden="true" loading="lazy" decoding="async" className="cover-bg" />}
           {!loaded && <div className="absolute inset-0 sk !rounded-none" />}
           {contain ? (
             <div className="cover-frame">
@@ -124,43 +124,52 @@ export default function ProductCard({ product, exchangeRate = 3.5, onBuy, stockC
           </span>
         </div>
 
-        <div className="p-4 flex flex-col flex-1 gap-3">
-          <div>
-            <h3 className="font-display font-semibold text-[15px] leading-snug text-[var(--ink)] line-clamp-2">{product.name}</h3>
-            <p className="text-xs text-[var(--ink-muted)] mt-1">{deliveryTypeLabel} · {durationLabel}</p>
+        <div className="pc-body">
+          {/* Nombre a la izquierda y duración a la derecha */}
+          <div className="pc-cabeza">
+            <h3 className="font-display font-semibold text-[15.5px] leading-snug text-[var(--ink)] line-clamp-2 min-w-0">{product.name}</h3>
+            <span className="pc-dur"><IconClock size={12} />{durationLabel}</span>
           </div>
 
-          {product.code_bot?.enabled && (
-            <p className="inline-flex items-center gap-1.5 self-start rounded-full px-2.5 py-1 text-[11px] font-semibold text-[var(--a)] bg-[var(--a-soft)] border border-[var(--a-line)]" title="Con cada compra recibes un enlace para sacar los códigos de inicio de sesión, hogar o viaje">
-              <IconZap size={12} />Incluye bot de códigos
-            </p>
-          )}
-
-          {isRenewable && (
-            <p className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--b)]">
-              <IconRefreshCw size={12} />
-              {showRenewalDiff ? <>Renueva a {formatUSD(renewalPrice)}</> : 'Renovable al mismo precio'}
-            </p>
-          )}
+          {/* Tipo y extras (bot, renovación) */}
+          <div className="flex flex-wrap gap-1.5">
+            <span className="pc-chip">{deliveryTypeLabel}</span>
+            {product.code_bot?.enabled && (
+              <span className="pc-chip pc-chip-a" title="Con cada compra recibes un enlace para sacar los códigos de inicio de sesión, hogar o viaje">
+                <IconZap size={11} />Bot de códigos
+              </span>
+            )}
+            {isRenewable && (
+              <span className="pc-chip pc-chip-b" title={showRenewalDiff ? `Renueva a ${formatUSD(renewalPrice)}` : 'Renovable al mismo precio'}>
+                <IconRefreshCw size={11} />{showRenewalDiff ? <>Renueva {formatUSD(renewalPrice)}</> : 'Renovable'}
+              </span>
+            )}
+          </div>
 
           <div className="flex-1" />
 
-          <div className="flex items-end justify-between gap-2">
-            <div>
-              <p className="font-mono text-[1.4rem] font-medium leading-none text-[var(--ink)] tracking-tight">{formatUSD(product.price_usd)}</p>
-              <p className="text-[11.5px] text-[var(--ink-faint)] mt-1">≈ S/ {(product.price_usd * exchangeRate).toFixed(2)}</p>
+          {/* Precio en un recuadro: dólares | soles */}
+          <div className="pc-precio">
+            <div className="min-w-0">
+              <p className="pc-eti">Precio</p>
+              <p className="font-mono text-[1.35rem] font-medium leading-none text-[var(--ink)] tracking-tight mt-1">{formatUSD(product.price_usd)}</p>
             </div>
-            {/* Detalles discretos: un icono por cada sección que el proveedor completó */}
-            {tabs.length > 0 && (
-              <div className="flex items-center gap-1.5" role="group" aria-label="Detalles del producto">
-                {tabs.map(t => (
-                  <button key={t.key} type="button" onClick={() => setDetail(t.key)} className="chip-icon" title={t.label} aria-label={t.label}>
-                    <t.icon size={15} />
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className="min-w-0 text-right">
+              <p className="pc-eti">En soles</p>
+              <p className="font-mono text-[1rem] leading-none text-[var(--ink-muted)] mt-1.5">S/ {(product.price_usd * exchangeRate).toFixed(2)}</p>
+            </div>
           </div>
+
+          {/* Detalles que completó el proveedor, centrados */}
+          {tabs.length > 0 && (
+            <div className="pc-detalles" role="group" aria-label="Detalles del producto">
+              {tabs.map(t => (
+                <button key={t.key} type="button" onClick={() => setDetail(t.key)} className="pc-det" title={t.label} aria-label={t.label}>
+                  <t.icon size={13} className="flex-shrink-0" /><span className="pc-det-txt">{t.short}</span>
+                </button>
+              ))}
+            </div>
+          )}
 
           <button onClick={handleBuy} disabled={isDisabled} className={`w-full ${added ? 'btn-primary' : 'btn-accent'}`}>
             {added
