@@ -173,12 +173,13 @@ html[data-tematica] .modal-head h2::after {
 
 /* 12 · Tarjetas de producto: un sello de la fiesta entre la portada y el texto */
 html[data-tematica] .product-card > .relative:first-child::after {
-  content: ''; position: absolute; right: 14px; bottom: -15px; z-index: 3; width: 32px; height: 32px; border-radius: 50%;
-  background: var(--tm-sello, var(--tm-adorno)) center / 19px no-repeat, var(--surface-raised);
+  content: ''; position: absolute; right: 16px; bottom: -14px; z-index: 3; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--tm-sello, var(--tm-adorno)) center / 17px no-repeat, var(--surface-raised);
   border: 1.5px solid rgb(var(--tm-1) / .55); box-shadow: 0 4px 12px var(--shadow-soft);
   transform: rotate(-8deg); transition: transform .35s cubic-bezier(.3, 1.6, .5, 1);
 }
 html[data-tematica] .product-card:hover > .relative:first-child::after { transform: rotate(8deg) scale(1.08); }
+html[data-tematica] .pc-body { padding-top: 1.3rem; }
 html[data-tematica] .product-card { border-color: color-mix(in srgb, rgb(var(--tm-1)) 22%, var(--surface-border)); }
 
 /* 13 · Nota de temporada (carrito, inicio de sesión) */

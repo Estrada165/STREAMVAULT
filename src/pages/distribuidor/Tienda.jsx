@@ -250,7 +250,7 @@ export default function Tienda() {
   return (
     <div className="pb-24 lg:pb-0">
       {/* Encabezado */}
-      <div className="flex flex-wrap items-end justify-between gap-4 mb-6 animate-slide-up">
+      <div className="cabecera-tienda flex flex-wrap items-end justify-between gap-4 mb-6 animate-slide-up">
         <div className="min-w-0">
           <p className="eyebrow mb-2">Tienda de {provider?.display_name || 'tu proveedor'}</p>
           <h1 className="font-display text-[1.9rem] md:text-[2.4rem] leading-[1.02] text-[var(--ink)]">

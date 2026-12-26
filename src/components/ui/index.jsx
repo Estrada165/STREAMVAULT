@@ -69,7 +69,7 @@ export function StatCard({ label, value, icon: Icon, color = 'neutral', sub, hig
   return (
     <div className={`card card-hover p-5 flex flex-col gap-3 min-w-0 ${highlight ? 'card-sig' : ''}`} data-tour="stat">
       <div className="flex items-center justify-between gap-3">
-        <span className="eyebrow truncate">{label}</span>
+        <span className="eyebrow stat-eti">{label}</span>
         {Icon && (
           <span className={`w-9 h-9 rounded-xl border flex items-center justify-center flex-shrink-0 ${STAT_TONE[color] || STAT_TONE.neutral}`}>
             <Icon size={17} />

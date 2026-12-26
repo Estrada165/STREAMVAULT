@@ -220,8 +220,8 @@ export default function Sidebar({ open, onClose, badges = {}, collapsed = false,
             <p className="text-[13px] font-semibold text-[var(--ink)] truncate">{display}</p>
             <p className="text-[11px] text-[var(--ink-faint)] truncate">{profile?.email}</p>
           </div>
-          <ThemeIconButton />
-          <button onClick={handleSignOut} className="btn-ghost p-2 hover:!text-[var(--status-red)] sb-tip" data-tip="Cerrar sesión" aria-label="Cerrar sesión">
+          <span className="lg:hidden"><ThemeIconButton /></span>
+          <button onClick={handleSignOut} className="btn-salir sb-tip" data-tip="Cerrar sesión" aria-label="Cerrar sesión" title="Cerrar sesión">
             <IconLogOut size={17} />
           </button>
         </div>

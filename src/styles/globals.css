@@ -543,12 +543,21 @@ html.vt-theme body, html.vt-theme * { transition: none !important; }
 .dark .cover::before { box-shadow: inset 0 -28px 30px -26px rgb(0 0 0 / .4); }
 @media (max-width: 519px) { .cover { aspect-ratio: 2 / 1; } }
 
-/* Cuerpo de la tarjeta de producto: nombre, datos en chips, extras y precio separados */
-.pc-body { display: flex; flex-direction: column; flex: 1; gap: .75rem; padding: 1rem 1rem 1rem; background: linear-gradient(180deg, var(--surface-overlay), var(--surface-raised) 42%); }
+/* Cuerpo de la tarjeta de producto: cabecera (nombre | duración), etiquetas, recuadro de precio,
+   detalles centrados y botón. Cada bloque delimitado para que no se vea "todo a la izquierda". */
+.pc-body { display: flex; flex-direction: column; flex: 1; gap: .8rem; padding: 1rem; background: linear-gradient(180deg, var(--surface-overlay), var(--surface-raised) 46%); }
+.pc-cabeza { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; }
+.pc-dur { display: inline-flex; align-items: center; gap: .3rem; flex-shrink: 0; height: 1.6rem; padding: 0 .6rem; border-radius: .55rem; font-size: 11.5px; font-weight: 650; color: var(--ink); background: var(--surface-raised); border: 1px solid var(--surface-border-strong); box-shadow: 0 1px 0 var(--key-edge, transparent); }
 .pc-chip { display: inline-flex; align-items: center; gap: .3rem; height: 1.45rem; padding: 0 .55rem; border-radius: 999px; font-size: 11px; font-weight: 600; color: var(--ink-muted); background: var(--surface-raised); border: 1px solid var(--surface-border); white-space: nowrap; }
 .pc-chip-a { color: var(--a); background: var(--a-soft); border-color: var(--a-line); }
 .pc-chip-b { color: var(--b); background: var(--b-soft); border-color: var(--b-line); }
-.pc-precio { display: flex; align-items: flex-end; justify-content: space-between; gap: .5rem; padding-top: .75rem; border-top: 1px dashed var(--surface-border-strong); }
+.pc-precio { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .75rem; padding: .7rem .85rem; border-radius: .9rem; background: var(--surface-raised); border: 1px solid var(--surface-border-strong); position: relative; }
+.pc-precio > div + div { padding-left: .85rem; border-left: 1px solid var(--surface-border); }
+.pc-eti { font-size: 10px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-faint); }
+.pc-detalles { display: flex; justify-content: center; flex-wrap: wrap; gap: .35rem; margin-top: -.2rem; }
+.pc-det { display: inline-flex; align-items: center; gap: .3rem; height: 1.7rem; padding: 0 .6rem; border-radius: .55rem; font-size: 11.5px; font-weight: 600; color: var(--ink-muted); border: 1px dashed var(--surface-border-strong); transition: color .15s, border-color .15s, background .15s; }
+.pc-det:hover { color: var(--a); border-color: var(--a-line); border-style: solid; background: var(--a-soft); }
+.product-card { border-color: var(--surface-border-strong); }
 
 /* Tarjeta con color propio del proveedor */
 .product-card.has-color { border-color: color-mix(in srgb, var(--card-c) 38%, var(--surface-border)); }
@@ -786,3 +795,24 @@ div:empty + .sb-cuenta { margin-top: 0; padding-top: 0; border-top: 0; }
 @media (min-width: 1024px) { .collapsed .sb-cuenta { padding-left: 0; } }
 
 @media (max-width: 1023px) { .menu-abierto .bot-fab-wrap { display: none; } }
+
+/* "Vencen pronto": carrusel horizontal con imán; todas las tarjetas del mismo ancho y alto */
+.carril-vencen { display: grid; grid-auto-flow: column; grid-auto-columns: min(86%, 320px); gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 0; overscroll-behavior-x: contain; padding-bottom: 2px; margin: 0 -.25rem; padding-inline: .25rem; }
+.carril-vencen > li { scroll-snap-align: start; }
+@media (min-width: 640px) { .carril-vencen { grid-auto-columns: calc((100% - .75rem) / 2); } }
+@media (min-width: 1280px) { .carril-vencen { grid-auto-columns: calc((100% - 1.5rem) / 3); } }
+
+/* Modo claro/oscuro en la esquina superior derecha (solo PC); el encabezado le deja espacio */
+.tema-esquina { display: none; }
+@media (min-width: 1024px) {
+  .tema-esquina { display: inline-flex; position: absolute; top: 2rem; right: 2rem; z-index: 5; }
+  .main-content [data-tour="page-header"], .main-content .cabecera-tienda { padding-right: 3.4rem; }
+}
+/* Cerrar sesión: siempre en rojo para que se vea en claro y en oscuro */
+.btn-salir { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .7rem; flex-shrink: 0; color: var(--status-red); background: var(--status-red-bg); border: 1px solid var(--status-red-border, transparent); transition: background .15s, transform .15s; }
+.btn-salir:hover { background: color-mix(in srgb, var(--status-red) 18%, transparent); }
+.btn-salir:active { transform: scale(.94); }
+
+/* Etiqueta de las tarjetas de números: en pantallas angostas pasa a dos líneas en lugar de cortarse ("POR VENC…") */
+.stat-eti { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.3; }
+@media (max-width: 420px) { .stat-eti { letter-spacing: .08em; font-size: 10px; } }

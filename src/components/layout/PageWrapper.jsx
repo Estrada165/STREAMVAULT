@@ -12,7 +12,17 @@ import { PageLoader } from '@/components/ui'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/context/AuthContext'
 import { useCart } from '@/context/CartContext'
-import { IconMenu, IconShoppingCart, IconBell } from '@/assets/icons'
+import { IconMenu, IconShoppingCart, IconBell, IconSun, IconMoon } from '@/assets/icons'
+import { useTheme } from '@/context/ThemeContext'
+
+function TemaEsquina() {
+  const { isDark, toggle } = useTheme()
+  return (
+    <button onClick={toggle} className="tema-esquina btn-secondary btn-icon" aria-label={isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'} title={isDark ? 'Modo claro' : 'Modo oscuro'}>
+      {isDark ? <IconSun size={17} /> : <IconMoon size={17} />}
+    </button>
+  )
+}
 
 export default function PageWrapper({ children }) {
   const { profile, provider, isDistribuidor, isProveedor } = useAuth()
@@ -120,7 +130,9 @@ export default function PageWrapper({ children }) {
         </header>
         <div className="tm-colgador"><Ranura zona="barra" /></div>
 
-        <div key={location.pathname} className="px-4 py-6 sm:px-6 md:px-8 md:py-8 max-w-[1320px] mx-auto animate-fade-in">
+        <div key={location.pathname} className="relative px-4 py-6 sm:px-6 md:px-8 md:py-8 max-w-[1320px] mx-auto animate-fade-in">
+          {/* Modo claro/oscuro: en PC va en la esquina superior derecha (en el celular, en el menú) */}
+          <TemaEsquina />
           <ErrorBoundary resetKey={location.pathname}>
             <Suspense fallback={<PageLoader />}>
               {children}
