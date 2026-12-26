@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTematica } from './store'
-import { useDeco } from './motor'
+import { useDeco } from './deco'
 
 // Lugar de la página donde la temática pone su decoración ("barra", "logo", "fondo", "lateral").
 // Sin temática no dibuja nada. Las decoraciones no reciben toques (salvo el cordel del banderín).

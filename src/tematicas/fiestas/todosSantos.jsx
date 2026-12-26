@@ -27,6 +27,7 @@ export const { colores, iconos, textos, zonas, confeti, ilustracion } = crearTem
   textos: {
     saludo: 'Hoy encendemos una velita por quienes ya no están. Que su recuerdo nos acompañe con cariño.',
     nota: '<b>Feriado largo:</b> buen momento para ponerse al día con tus series.',
+    bot: 'Feriado largo: buen momento para ponerse al día con tus series.',
   },
   banderin: { formas: ['flor', { ilus: candle, tam: 0.95 }, 'flor', { ilus: dove, tam: 0.9 }], colores: ['#C4B5FD', '#FCD34D', '#F9A8D4'], cordel: '#C2A878' },
   accesorio: { svg: candle, lugar: 'esquina' },

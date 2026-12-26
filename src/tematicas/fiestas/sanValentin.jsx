@@ -11,6 +11,7 @@ export const { colores, iconos, textos, zonas, confeti, ilustracion } = crearTem
   textos: {
     saludo: 'Llegó el mes del amor: buen momento para ofrecer cuentas en pareja y combos para regalar.',
     nota: '<b>Mes del amor:</b> una cuenta compartida es el regalo ideal para tu pareja.',
+    bot: 'Mes del amor: pregúntame por cuentas para regalar en pareja.',
   },
   banderin: { formas: [{ ilus: sparklingHeart }, 'corazon', { ilus: loveLetter, tam: 0.9 }, 'corazon'], colores: ['#A78BFA', '#F472B6'], cordel: '#E7A1C4' },
   accesorio: { svg: sparklingHeart, lugar: 'esquina' },

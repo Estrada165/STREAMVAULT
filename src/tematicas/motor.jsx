@@ -8,26 +8,9 @@ import { hoyLima } from './calendario'
 //   colores, íconos (SVG), textos, banderín, accesorio del logo, partículas de fondo y
 //   tarjeta de saludo del menú. Ver docs/tematicas.md.
 
-export const datoSvg = (s) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(s)}`
+import { datoSvg, useDeco, setDeco } from './deco'
+export { datoSvg, DECO, decoApagada, setDeco, useDeco } from './deco'
 export const svg = (cuerpo, vb = '0 0 24 24') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${cuerpo}</svg>`
-
-// ── Decoración que cada persona puede guardar/sacar en este dispositivo ──
-//   barra: el banderín · fondo: la animación de fondo
-export const DECO = { barra: 'sv-deco-barra', fondo: 'sv-deco-fondo' }
-export const decoApagada = (k) => { try { return localStorage.getItem(DECO[k]) === 'off' } catch { return false } }
-export function setDeco(k, apagada) {
-  try { localStorage.setItem(DECO[k], apagada ? 'off' : 'on') } catch { /* sin almacenamiento */ }
-  window.dispatchEvent(new CustomEvent('sv-deco', { detail: { k, apagada } }))
-}
-export function useDeco(k) {
-  const [apagada, setApagada] = useState(() => decoApagada(k))
-  useEffect(() => {
-    const f = (e) => { if (e.detail?.k === k) setApagada(e.detail.apagada) }
-    window.addEventListener('sv-deco', f)
-    return () => window.removeEventListener('sv-deco', f)
-  }, [k])
-  return apagada
-}
 
 // ── Formas (path SVG centrado en 0,0, ~10 de ancho) para el banderín y las partículas ──
 export const FORMAS = {
@@ -43,7 +26,7 @@ export const FORMAS = {
   chispa:    { d: 'M0-4.6C.4-1.2 1.2-.4 4.6 0 1.2.4.4 1.2 0 4.6-.4 1.2-1.2.4-4.6 0-1.2-.4-.4-1.2 0-4.6Z' },
   cantuta:   { d: 'M0 4.4C-1.6 2.4-3 0-2.6-2.6-2.2-4.2-.8-4.6 0-3.4.8-4.6 2.2-4.2 2.6-2.6 3 0 1.6 2.4 0 4.4Z' },
   esfera:    { d: 'M0-3.6A3.9 3.9 0 1 1 0 4.2 3.9 3.9 0 1 1 0-3.6ZM-1-5h2v1.6h-2Z', brillo: true },
-  copo:      { d: 'M-.45-4.6h.9v9.2h-.9ZM-4-2.7l.45-.78L4 2.7l-.45.78ZM4-2.7l-.45-.78L-4 2.7l.45.78Z' },
+  copo:      { d: 'M0.42 0.00L0.43 -4.70L-0.42 -4.70L-0.42 -0.00ZM0.25 -2.95L-0.88 -4.08L-1.38 -3.58L-0.25 -2.45ZM0.25 -2.45L1.38 -3.58L0.88 -4.08L-0.25 -2.95ZM0.21 0.37L4.28 -1.98L3.86 -2.72L-0.21 -0.37ZM2.68 -1.26L3.09 -2.80L2.41 -2.99L2.00 -1.44ZM2.25 -1.01L3.79 -0.60L3.97 -1.27L2.43 -1.69ZM-0.21 0.37L3.86 2.72L4.28 1.98L0.21 -0.37ZM2.43 1.69L3.97 1.27L3.79 0.60L2.25 1.01ZM2.00 1.44L2.41 2.99L3.09 2.80L2.68 1.26ZM-0.42 0.00L-0.42 4.70L0.43 4.70L0.42 -0.00ZM-0.25 2.95L0.88 4.08L1.38 3.58L0.25 2.45ZM-0.25 2.45L-1.38 3.58L-0.88 4.08L0.25 2.95ZM-0.21 -0.37L-4.28 1.98L-3.86 2.72L0.21 0.37ZM-2.68 1.26L-3.09 2.80L-2.41 2.99L-2.00 1.44ZM-2.25 1.01L-3.79 0.60L-3.97 1.27L-2.43 1.69ZM0.21 -0.37L-3.86 -2.72L-4.28 -1.98L-0.21 0.37ZM-2.43 -1.69L-3.97 -1.27L-3.79 -0.60L-2.25 -1.01ZM-2.00 -1.44L-2.41 -2.99L-3.09 -2.80L-2.68 -1.26Z', relleno: 'nonzero' },
   etiqueta:  { d: 'M-3.6-4h4.4l3.2 3.4V4h-7.6ZM-1.6-2.4a.9.9 0 1 0 .01 0Z' },
 }
 
@@ -52,7 +35,7 @@ function FormaSvg({ forma, color, escala = 1, borde }) {
   if (!f) return null
   return (
     <g transform={`scale(${escala})`}>
-      <path d={f.d} fill={color} stroke={borde || 'none'} strokeWidth={borde ? 0.5 : 0} fillRule="evenodd"/>
+      <path d={f.d} fill={color} stroke={borde || 'none'} strokeWidth={borde ? 0.5 : 0} fillRule={f.relleno || 'evenodd'}/>
       {f.centro && <circle r="1.2" fill={f.centro}/>}
       {f.brillo && <ellipse cx="-1.3" cy="-1.6" rx=".8" ry="1.2" fill="#fff" opacity=".55"/>}
     </g>
@@ -275,7 +258,7 @@ export function crearParticulas({ formas, colores, movimiento = 'cae', cantidad 
         }
         x.scale(dpr * 3, dpr * 3); x.translate(s / 6, s / 6)
         const f = FORMAS[forma]
-        x.fillStyle = color; x.fill(new Path2D(f.d), 'evenodd')
+        x.fillStyle = color; x.fill(new Path2D(f.d), f.relleno || 'evenodd')
         if (f.centro) { x.fillStyle = f.centro; x.beginPath(); x.arc(0, 0, 1.2, 0, 6.283); x.fill() }
         return (sprites[k] = c)
       }

@@ -1,5 +1,5 @@
 import { useTematica } from './store'
-import { datoSvg } from './motor'
+import { datoSvg } from './deco'
 
 // Notita de temporada (carrito, inicio de sesión…). Sin fiesta no muestra nada.
 export default function NotaTematica({ className = '' }) {

@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import NotificationCenter from '@/components/shared/NotificationCenter'
+import { useEffect, useState, lazy, Suspense } from 'react'
+// Notificaciones: se descargan al abrirlas por primera vez
+const NotificationCenter = lazy(() => import('@/components/shared/NotificationCenter'))
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
 import { useTheme } from '@/context/ThemeContext'
@@ -122,6 +123,8 @@ function DistributorBalance() {
 
 export default function Sidebar({ open, onClose, badges = {}, collapsed = false, onToggleCollapse, onCountsChange }) {
   const [notifOpen, setNotifOpen] = useState(false)
+  const [notifUsado, setNotifUsado] = useState(false)
+  useEffect(() => { if (notifOpen) setNotifUsado(true) }, [notifOpen])
   const { profile, provider, isAdmin, isProveedor, isDistribuidor, signOut } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
@@ -185,14 +188,14 @@ export default function Sidebar({ open, onClose, badges = {}, collapsed = false,
           )
         })}
         <div className="pt-2 mt-2 border-t border-[var(--surface-border)]">
-          <button onClick={() => setNotifOpen(true)} data-tip="Notificaciones" aria-label="Notificaciones" className="nav-item sb-tip w-full">
-            <IconBell size={18} />
+          <button onClick={() => setNotifOpen(true)} data-tip="Notificaciones" aria-label="Notificaciones" className={`nav-item sb-tip w-full ${badges.notifs > 0 ? 'nav-notif-on' : ''}`}>
+            <IconBell size={18} className={badges.notifs > 0 ? 'campana-suena' : ''} />
             <span className="truncate sb-hide">Notificaciones</span>
             {badges.notifs > 0 && <span className="nav-badge ml-auto min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-mono font-semibold grid place-items-center bg-[var(--b)] text-white">{badges.notifs > 99 ? '99+' : badges.notifs}</span>}
           </button>
         </div>
       </nav>
-      <NotificationCenter open={notifOpen} onClose={() => setNotifOpen(false)} onChange={onCountsChange} />
+      {notifUsado && <Suspense fallback={null}><NotificationCenter open={notifOpen} onClose={() => setNotifOpen(false)} onChange={onCountsChange} /></Suspense>}
 
       <div className={`pb-4 pt-3 border-t border-[var(--surface-border)] ${collapsed ? 'lg:px-4 px-4' : 'px-4'}`}>
         <div className="sb-hide"><Ranura zona="lateral" /></div>

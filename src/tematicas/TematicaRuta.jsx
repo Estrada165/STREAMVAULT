@@ -4,7 +4,7 @@ import { useAuth } from '@/context/AuthContext'
 import { supabase } from '@/lib/supabase'
 import { useTematica, tematica } from './store'
 import { porId } from './calendario'
-import { datoSvg } from './motor'
+import { datoSvg } from './deco'
 
 const leer = (k) => { try { return localStorage.getItem(k) } catch { return null } }
 const escribir = (k, v) => { try { localStorage.setItem(k, v) } catch { /* sin almacenamiento */ } }

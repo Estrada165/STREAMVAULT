@@ -26,11 +26,12 @@ export const { colores, iconos, textos, zonas, confeti, ilustracion } = crearTem
   textos: {
     saludo: 'Llegó diciembre: luces que titilan, gorrito y nieve en tu panel. Toca las luces para apagarlas. Si prefieres sin adornos, lo apagas aquí mismo o en tu configuración.',
     nota: '<b>¡Felices fiestas!</b> Una cuenta de streaming es un regalo perfecto para Navidad.',
+    bot: '¡Jo, jo, jo! Esta Navidad también te ayudo con precios, stock y recargas.',
   },
   luces: { colores: ['#E5384B', '#F5C542', '#2FA866', '#FFF4D6'], cordel: '#4E5F55' },
   accesorio: { svg: gorro, ajuste: { x: -56, giro: -12 } },
-  particulas: { formas: ['orbe', 'orbe', 'copo'], colores: ['#FFFFFF', '#E9EEF5', '#DCE7F3'], movimiento: 'cae', cantidad: [30, 46, 62], tam: [3, 10], opacidad: 0.8,
-    claro: { colores: ['#9DB8D6', '#B9CDE3', '#8FB3D9'], opacidad: 0.65 } },
+  particulas: { formas: ['orbe', 'copo', 'copo', 'orbe'], colores: ['#FFFFFF', '#F1F5FB', '#DCE7F3'], movimiento: 'cae', cantidad: [32, 50, 68], tam: [6, 17], opacidad: 0.95,
+    claro: { colores: ['#8AAED6', '#A5C2E3', '#7FA6D4'], opacidad: 0.8 } },
   saludo: {
     svg: christmasTree, fecha: '12-25', titulo: 'Felices fiestas',
     antes: (n) => `Faltan ${n} días para Navidad`, dia: '¡Feliz Navidad!', despues: 'Que cierres el año con muchas ventas',

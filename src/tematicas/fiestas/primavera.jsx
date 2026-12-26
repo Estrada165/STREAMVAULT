@@ -11,6 +11,7 @@ export const { colores, iconos, textos, zonas, confeti, ilustracion } = crearTem
   textos: {
     saludo: 'Llegó la primavera: girasoles, mariposas y mucho sol en tu panel.',
     nota: '<b>¡Feliz primavera!</b> Nuevas series para la nueva estación.',
+    bot: '¡Feliz primavera! ¿Qué serie empezamos esta temporada?',
   },
   banderin: { formas: [{ ilus: sunflower }, 'hoja', { ilus: butterfly, tam: 0.9 }, 'hoja'], colores: ['#4CAF5C', '#86C491', '#22A06B'], cordel: '#7FB685' },
   accesorio: { svg: ladyBeetle, lugar: 'esquina' },

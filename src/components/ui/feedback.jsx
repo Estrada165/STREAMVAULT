@@ -64,7 +64,7 @@ export function ToastProvider({ children }) {
       )}
       {dialog && createPortal(
         <div className="modal-overlay" onMouseDown={e => { if (e.target === e.currentTarget) close(false) }}>
-          <div className="modal-content max-w-sm" role="alertdialog" aria-modal="true">
+          <div className={`modal-content modal-confirm max-w-sm ${dialog.danger ? 'peligro' : ''}`} role="alertdialog" aria-modal="true">
             <h2 className="font-display font-semibold text-[1.1rem] text-[var(--ink)] mb-2">{dialog.title || '¿Confirmas esta acción?'}</h2>
             {dialog.message && <p className="text-sm text-[var(--ink-muted)] leading-relaxed whitespace-pre-line">{dialog.message}</p>}
             <div className="flex flex-wrap justify-end gap-2.5 mt-6">

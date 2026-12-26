@@ -44,9 +44,10 @@ export const { colores, iconos, textos, zonas, confeti, ilustracion } = crearTem
   textos: {
     saludo: 'Llegó octubre: calabazas, murciélagos y maratones de terror. Buen mes para las plataformas de películas.',
     nota: '<b>Temporada de terror:</b> maratones de miedo toda la noche.',
+    bot: 'Temporada de terror: te recomiendo plataformas para maratones de miedo.',
   },
   banderin: { formas: [{ ilus: jackOLantern }, 'murcielago', { ilus: ghost, tam: 0.9 }, 'murcielago'], colores: ['#4C1D95', '#6D28D9'], cordel: '#8E7FA0' },
-  accesorio: { svg: sombrero, ajuste: { ancho: 92, y: 66, x: -54, giro: -8 } },
+  accesorio: { svg: sombrero, ajuste: { ancho: 92, y: 88, x: -54, giro: -8 } },
   particulas: { formas: ['murcielago'], colores: ['#4C1D95', '#3B2A55', '#6D28D9'], movimiento: 'cruza', cantidad: [4, 7, 10], tam: [12, 26], opacidad: 0.8 },
   saludo: {
     svg: jackOLantern, fecha: '10-31', titulo: 'Temporada de Halloween',

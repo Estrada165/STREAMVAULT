@@ -16,6 +16,7 @@ export const { colores, iconos, textos, zonas, confeti, ilustracion } = crearTem
   textos: {
     saludo: 'Llegó la semana del Black Friday: buen momento para lanzar ofertas y combos.',
     nota: '<b>Semana Black Friday:</b> revisa las ofertas antes de que se acaben.',
+    bot: 'Semana Black Friday: pregúntame por precios y stock antes de que se acabe.',
   },
   banderin: { formas: [{ ilus: etiqueta }, 'chispa', { ilus: glowingStar, tam: 0.85 }, 'chispa'], colores: ['#E8B04B', '#FACC15'], cordel: '#8A7A55' },
   accesorio: { svg: etiqueta, lugar: 'esquina' },

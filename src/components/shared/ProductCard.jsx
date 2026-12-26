@@ -43,7 +43,7 @@ export function ProductCover({ imageUrl, platformName, logoFilename, tint, style
     <div className={`cover ${show ? (contain ? 'is-contain' : 'is-fill') : ''} ${className}`} style={background ? { background } : undefined}>
       {show ? (
         <>
-          {contain && !st.color && <img src={imageUrl} alt="" aria-hidden="true" className="cover-bg" />}
+          {contain && !st.color && <img src={imageUrl} alt="" aria-hidden="true" loading="lazy" decoding="async" className="cover-bg" />}
           {!loaded && <div className="absolute inset-0 sk !rounded-none" />}
           {contain ? (
             <div className="cover-frame">

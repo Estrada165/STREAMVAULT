@@ -12,6 +12,7 @@ export const { colores, iconos, textos, zonas, confeti, ilustracion } = crearTem
   textos: {
     saludo: 'Este mes celebramos a las mamás. Una cuenta de streaming también es un buen regalo.',
     nota: '<b>Para mamá:</b> sus series y novelas favoritas, todo el mes.',
+    bot: 'Mes de mamá: te ayudo a encontrar el regalo ideal.',
   },
   banderin: { formas: [{ ilus: rose }, 'hoja', { ilus: tulip }, 'hoja'], colores: ['#6B9E6F', '#86B38C'], cordel: '#C9A77A' },
   accesorio: { svg: rose, lugar: 'esquina' },

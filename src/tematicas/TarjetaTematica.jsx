@@ -5,7 +5,7 @@ import { IconPalette, IconImage, IconCalendar } from '@/assets/icons'
 import { useTematica, tematica } from './store'
 import { ventanaDe, proximaVentana, TEMATICAS, hoyLima, aprobada } from './calendario'
 import { guardarInterruptor } from './TematicaRuta'
-import { setDeco, useDeco, datoSvg } from './motor'
+import { setDeco, useDeco, datoSvg } from './deco'
 
 const fmt = (s) => new Date(`${s}T12:00:00`).toLocaleDateString('es-PE', { day: 'numeric', month: 'short' })
 

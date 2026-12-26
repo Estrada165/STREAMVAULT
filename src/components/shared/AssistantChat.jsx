@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef, useMemo, Fragment } from 'react'
+import { useTematica } from '@/tematicas/store'
+import { datoSvg } from '@/tematicas/deco'
 import { createPortal } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { answer, buildIndex, welcomeText, SUGGESTIONS, fmtPEN, fmtUSD, durationLabel } from '@/lib/assistant'
@@ -169,6 +171,19 @@ function Block({ b, ctx, onAdd, onAsk, navigate }) {
  * Chat del asistente. Sin IA: responde con reglas usando solo los datos de la tienda.
  * ctx = { products, methods, rate, provider, balance, config }
  */
+// Saludo de temporada arriba del chat (solo si hay fiesta)
+function SaludoBot() {
+  const modulo = useTematica(s => s.modulo)
+  const texto = modulo?.textos?.bot
+  if (!texto) return null
+  return (
+    <div className="bot-saludo animate-fade-in">
+      {modulo.ilustracion && <img src={datoSvg(modulo.ilustracion)} alt="" />}
+      <span>{texto}</span>
+    </div>
+  )
+}
+
 export default function AssistantChat({ ctx, storageKey = null, onAdd = null, preview = false }) {
   const navigate = useNavigate()
   const index = useMemo(() => buildIndex(ctx.products), [ctx.products])
@@ -210,13 +225,14 @@ export default function AssistantChat({ ctx, storageKey = null, onAdd = null, pr
       </div>
 
       <div ref={listRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain pr-1 -mr-1 space-y-4" aria-live="polite">
+        <SaludoBot />
         {msgs.map((m, i) => m.from === 'me' ? (
           <div key={i} className="flex justify-end animate-fade-in">
             <p className="max-w-[85%] rounded-2xl rounded-br-md px-3.5 py-2 text-[13.5px] bg-[var(--accent)] text-[var(--accent-ink)] whitespace-pre-wrap break-words">{m.text}</p>
           </div>
         ) : (
           <div key={i} className="flex gap-2.5 animate-slide-up">
-            <span className="w-8 h-8 rounded-xl grid place-items-center flex-shrink-0 bg-[var(--a-soft)] border border-[var(--a-line)] text-[var(--a)]"><AssistantIcon size={16} /></span>
+            <span className="bot-ava relative w-8 h-8 rounded-xl grid place-items-center flex-shrink-0 bg-[var(--a-soft)] border border-[var(--a-line)] text-[var(--a)]"><AssistantIcon size={16} /></span>
             <div className="min-w-0 flex-1 space-y-2.5 max-w-[640px]">
               {m.blocks.map((b, k) => <Block key={k} b={b} ctx={ctx} onAdd={onAdd} onAsk={ask} navigate={preview ? () => {} : navigate} />)}
             </div>

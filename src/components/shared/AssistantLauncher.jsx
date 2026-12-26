@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, lazy, Suspense } from 'react'
+import Ranura from '@/tematicas/Ranura'
 import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router-dom'
 import { useAuth } from '@/context/AuthContext'
@@ -6,7 +7,8 @@ import { useCart } from '@/context/CartContext'
 import { useBalance } from '@/hooks/useBalance'
 import { useAssistantData } from '@/hooks/useAssistantData'
 import { Spinner, useToast } from '@/components/ui'
-import AssistantChat from './AssistantChat'
+// El chat (y su motor de respuestas) se descarga recién al abrirlo por primera vez
+const AssistantChat = lazy(() => import('./AssistantChat'))
 import AssistantIcon from './AssistantIcon'
 import { IconX } from '@/assets/icons'
 
@@ -96,8 +98,8 @@ export default function AssistantLauncher() {
           style={kb ? { top: kb.top, height: kb.height, bottom: 'auto', borderRadius: 0 } : undefined}
         >
           <span aria-hidden className="sm:hidden mx-auto mt-2 -mb-1 w-10 h-1 rounded-full bg-[var(--surface-border-strong)]" />
-          <header className="flex items-center gap-3 px-4 pt-3 sm:pt-4 pb-3 border-b border-[var(--surface-border)]">
-            <span className="w-9 h-9 rounded-xl grid place-items-center bg-[var(--a-soft)] border border-[var(--a-line)] text-[var(--a)]"><AssistantIcon size={18} /></span>
+          <header className="bot-head flex items-center gap-3 px-4 pt-3 sm:pt-4 pb-3 border-b border-[var(--surface-border)]">
+            <span className="tm-logo"><span className="w-9 h-9 rounded-xl grid place-items-center bg-[var(--a-soft)] border border-[var(--a-line)] text-[var(--a)]"><AssistantIcon size={18} /></span><Ranura zona="logo" /></span>
             <div className="flex-1 min-w-0">
               <p className="font-display font-semibold text-[var(--ink)] leading-tight truncate">{name}</p>
               <p className="text-[11px] text-[var(--ink-faint)] flex items-center gap-1.5"><span className="dot dot-glow" style={{ color: 'var(--a)' }} />Responde al instante · {provider?.display_name}</p>
@@ -106,7 +108,9 @@ export default function AssistantLauncher() {
           </header>
           <div className="flex-1 min-h-0 p-3 sm:p-4" style={{ paddingBottom: kb ? undefined : 'max(.75rem, env(safe-area-inset-bottom))' }}>
             {!data ? <div className="h-full grid place-items-center"><Spinner size={22} /></div> : (
-              <AssistantChat ctx={{ ...data, provider, balance, config }} storageKey={`sv-bot-${profile?.id}`} onAdd={onAdd} />
+              <Suspense fallback={<div className="h-full grid place-items-center"><Spinner size={22} /></div>}>
+                <AssistantChat ctx={{ ...data, provider, balance, config }} storageKey={`sv-bot-${profile?.id}`} onAdd={onAdd} />
+              </Suspense>
             )}
           </div>
         </section>
@@ -124,12 +128,13 @@ export default function AssistantLauncher() {
           aria-label={open ? 'Cerrar asistente' : `Abrir asistente ${name}`}
           aria-expanded={open}
           title={open ? 'Cerrar' : `Pregúntale a ${name}`}
-          className="btn-primary !rounded-full !w-14 !h-14 !p-0 relative"
+          className="bot-fab btn-primary !rounded-full !w-14 !h-14 !p-0 relative"
           style={!open && hint ? { animation: 'ringPulse 1.6s ease-out infinite' } : undefined}
         >
           <span className="transition-transform duration-300" style={{ transform: open ? 'rotate(90deg)' : 'none' }}>
             {open ? <IconX size={22} /> : <AssistantIcon size={24} />}
           </span>
+          <span className="bot-fab-acc" aria-hidden="true"><Ranura zona="logo" /></span>
         </button>
       </div>
     </>,
