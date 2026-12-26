@@ -248,7 +248,7 @@ export default function Tienda() {
   const conStock = useMemo(() => products.filter(isAvailable).length, [products, stockCounts])
 
   return (
-    <div className="pb-24 lg:pb-0">
+    <div className="pb-20 lg:pb-0">
       {/* Encabezado */}
       <div className="cabecera-tienda flex flex-wrap items-end justify-between gap-4 mb-6 animate-slide-up">
         <div className="min-w-0">
@@ -334,18 +334,14 @@ export default function Tienda() {
         )
       }
 
-      {/* Barra del carrito (móvil) */}
+      {/* Carrito: pastilla compacta abajo a la derecha, al lado del botón del asistente (no encima ni
+          a todo lo ancho). Al agregar, rebota; en el celular solo muestra el ícono, la cantidad y el total. */}
       {count > 0 && (
-        <div className="fixed inset-x-0 bottom-0 z-30 p-3 lg:hidden animate-slide-up" style={{ paddingBottom: 'calc(.75rem + env(safe-area-inset-bottom))' }}>
-          <Link to="/carrito" className="btn-primary w-full !h-14 !justify-between !px-5 !rounded-2xl">
-            <span className="inline-flex items-center gap-2"><IconShoppingCart size={18} />{count} en el carrito</span>
-            <span className="font-mono">{formatUSD(total)} →</span>
-          </Link>
-        </div>
-      )}
-      {count > 0 && (
-        <button onClick={() => navigate('/carrito')} className="hidden lg:inline-flex btn-primary fixed bottom-6 right-6 z-30 !rounded-2xl !h-14 !px-5 animate-slide-up">
-          <IconShoppingCart size={18} />Ver carrito · {count}<span className="font-mono opacity-80 ml-1">{formatUSD(total)}</span>
+        <button key={count} onClick={() => navigate('/carrito')} aria-label={`Ver carrito: ${count} productos, ${formatUSD(total)}`}
+          className={`carrito-pill ${provider?.assistant?.enabled === false ? 'sin-bot' : ''}`}>
+          <span className="relative inline-flex"><IconShoppingCart size={18} /><span className="carrito-pill-n">{count}</span></span>
+          <span className="hidden sm:inline">Ver carrito</span>
+          <span className="font-mono text-[13px] opacity-85">{formatUSD(total)}</span>
         </button>
       )}
 

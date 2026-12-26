@@ -71,7 +71,8 @@ export default function AssistantLauncher() {
 
   // No tapar el carrito: en la tienda (con productos) y en el carrito (móvil) el botón sube un poco.
   // La ventana del chat, en cambio, siempre se abre pegada abajo (tapa el botón, que se oculta).
-  const lifted = (location.pathname === '/tienda' && count > 0) || location.pathname === '/carrito'
+  // En la tienda el carrito va al lado del botón (no encima); solo en el carrito (celular) sube
+  const lifted = location.pathname === '/carrito'
   const bottom = lifted
     ? (location.pathname === '/carrito' ? 'bottom-[6.25rem] lg:bottom-6' : 'bottom-[6.25rem]')
     : 'bottom-5 sm:bottom-6'

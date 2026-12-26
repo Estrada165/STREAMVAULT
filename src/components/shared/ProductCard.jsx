@@ -164,8 +164,8 @@ export default function ProductCard({ product, exchangeRate = 3.5, onBuy, stockC
           {tabs.length > 0 && (
             <div className="pc-detalles" role="group" aria-label="Detalles del producto">
               {tabs.map(t => (
-                <button key={t.key} type="button" onClick={() => setDetail(t.key)} className="pc-det" title={t.label}>
-                  <t.icon size={13} />{t.short}
+                <button key={t.key} type="button" onClick={() => setDetail(t.key)} className="pc-det" title={t.label} aria-label={t.label}>
+                  <t.icon size={13} className="flex-shrink-0" /><span className="pc-det-txt">{t.short}</span>
                 </button>
               ))}
             </div>
